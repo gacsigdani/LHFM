@@ -42,12 +42,15 @@ header{background:var(--k);color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--k);border-top:1px solid #333}
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .tab{flex:none;font-size:19px;padding:8px 14px;min-height:44px;border:3px solid var(--y);background:var(--y);color:var(--k);text-decoration:none;border-radius:3px;display:inline-flex;align-items:center}
-.tab.out{margin-left:auto;background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
+.userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-8px 0 10px}.userbar .tab.out{min-height:40px;font-size:17px}
+.ubadge{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#fff;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;font:inherit}.ubadge:hover .utxt small{color:var(--y)}.uico{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:18px}.utxt{display:flex;flex-direction:column;line-height:1.15}.utxt b{font-size:15px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.utxt small{font-size:12px;color:#aaa}
+.tab.out{background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
 .tab[aria-current=page]{background:var(--k);color:var(--y)}
 .tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mode{font-size:13px;color:#aaa;margin-top:10px}
 </style>
 <header class="band"><div class="wrap">
+  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Kattintson a név módosításához"></button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div>
   <div class="signrow"><span class="sign sk" id="icaoSign">LHXX</span><span class="sign sy">← Érkezés · Indulás →</span></div>
   <p class="title" id="apName">Repülőtér – adminisztrációs rendszer</p>
   <div class="stats">
@@ -59,7 +62,7 @@ nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
   <div id="mode">Adatok betöltése…</div>
 </div></header>
 <nav><div class="wrap">
-  <a class="tab" href="#mozgasok">Mozgások</a><a class="tab" href="#gepek">Repülőgépek</a><a class="tab" href="#hangarok">Hangárok</a><a class="tab" href="#csomagok">Csomagok</a><a class="tab" href="#tarolas">Tárolási díjak</a><a class="tab" href="#bevetelek">Bevételek</a><a class="tab" href="#dijak">Díjak és beállítások</a><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button>
+  <a class="tab" href="#mozgasok">Mozgások</a><a class="tab" href="#gepek">Repülőgépek</a><a class="tab" href="#hangarok">Hangárok</a><a class="tab" href="#csomagok">Csomagok</a><a class="tab" href="#tarolas">Tárolási díjak</a><a class="tab" href="#bevetelek">Bevételek</a><a class="tab" href="#dijak">Díjak és beállítások</a>
 </div></nav>
 
 <style>
@@ -751,11 +754,14 @@ function showLogin(msg){$('#login').hidden=false;$('#lErr').textContent=msg||'';
 async function startData(user){if(started)return;started=true;me=user;$('#login').hidden=true;
   const r=await sb.rpc('is_admin');isAdmin=r.data===true;
   $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+(isAdmin?' · adminisztrátor':'');$('#mode').append(t);
-  $('#logoutBtn').hidden=false;
+  $('#logoutBtn').hidden=false;showUser(user);
   $('#feeEditBtn').hidden=!isAdmin;if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
   await loadAll();
   sb.channel('records-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{if(p.eventType==='DELETE'){if(p.old)dropRec(p.old.collection,p.old.id)}else applyRec(p.new);rerender()}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')toast('Az élő frissítés megszakadt – frissítse az oldalt')});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()})}
+const uName=u=>{const m=(u&&u.user_metadata)||{};return (m.name||m.full_name||m.display_name||'').trim()};
+function showUser(u){const n=uName(u),b=$('#userName');b.innerHTML='';const i=document.createElement('span');i.className='uico';i.textContent=(n||u.email||'?').trim().charAt(0).toUpperCase();const t=document.createElement('span');t.className='utxt';const a=document.createElement('b');a.textContent=n||u.email||'';t.append(a);if(n){const e=document.createElement('small');e.textContent=u.email||'';t.append(e)}else{const e=document.createElement('small');e.textContent='név megadása';t.append(e)}b.append(i,t);b.hidden=false}
+$('#userName').addEventListener('click',async()=>{const cur=uName(me),n=prompt('Az Ön neve (ez jelenik meg a menüsorban):',cur);if(n===null)return;const{data,error}=await sb.auth.updateUser({data:{name:n.trim()}});if(error){toast('A név mentése nem sikerült');return}me=data.user;showUser(me);toast('Név mentve')});
 $('#logoutBtn').addEventListener('click',async()=>{const b=$('#logoutBtn');b.disabled=true;b.textContent='Kilépés…';try{await sb.auth.signOut()}catch(e){}location.reload()});
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#lBtn');btn.disabled=true;btn.textContent='Belépés…';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
