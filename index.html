@@ -43,6 +43,9 @@ nav{position:sticky;top:0;z-index:5;background:var(--k);border-top:1px solid #33
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .tab{flex:none;font-size:19px;padding:8px 14px;min-height:44px;border:3px solid var(--y);background:var(--y);color:var(--k);text-decoration:none;border-radius:3px;display:inline-flex;align-items:center}
 .userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-8px 0 10px}.userbar .tab.out{min-height:40px;font-size:17px}
+.calcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:end}.calcgrid .feebox{margin:0}@media(max-width:700px){.calcgrid{grid-template-columns:minmax(0,1fr)}}
+.tgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:24px}.tgrid3 h3{margin:0 0 8px}.tgrid3 .wide{grid-column:1/-1}
+#v-dijak .grid2{grid-template-columns:minmax(0,340px) minmax(0,1fr)}@media(max-width:900px){#v-dijak .grid2{grid-template-columns:minmax(0,1fr)}}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:4px;border:2px solid var(--y);background:var(--y);color:var(--k);font-weight:600;cursor:pointer;margin:0;font-size:16px}
 .ubadge{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#fff;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;font:inherit}.ubadge:hover .utxt small{color:var(--y)}.uico{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:18px}.utxt{display:flex;flex-direction:column;line-height:1.15}.utxt b{font-size:15px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.utxt small{font-size:12px;color:#aaa}
 .tab.out{background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
@@ -295,7 +298,20 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <p class="note" id="sampleNote">A díjak mintaértékekkel indulnak – írja át a saját díjszabása szerint.</p>
       <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Mentés</button><button type="button" id="feeCancel" hidden>Mégse</button></p>
     </form>
-    <div class="card" id="dataCard" hidden style="grid-column:1/-1">
+    <div class="card">
+      <h2>Díjkalkulátor</h2>
+      <div class="calcgrid"><div><label for="kMtow">MTOW / kategória</label><select id="kMtow" class="catSel"></select>
+      <div class="row"><div><label for="kFs">Full Stop</label><input id="kFs" type="number" min="0" value="1"></div><div><label for="kTg">Touch and Go</label><input id="kTg" type="number" min="0" value="0"></div></div>
+      <label class="chk"><input type="checkbox" id="kLocal"> Helyi gép</label></div><div><div class="feebox"><div class="num" id="kOut">0 Ft</div><small id="kInfo"></small><div id="kTip" hidden style="margin-top:12px;background:var(--y);color:var(--k);padding:10px 12px;border-radius:4px;font-weight:600"></div></div></div></div>
+      <div class="tgrid3">
+        <div><h3>Díjtábla</h3><div id="tierView"></div></div>
+        <div><h3>Csomagárak (bruttó)</h3><div id="pkView"></div></div>
+        <div class="wide"><h3>Tárolási díjak</h3>
+      <div id="stView"></div></div>
+      </div>
+    </div>
+  </div>
+    <div class="card" id="dataCard" hidden style="margin-top:24px">
       <h2>Adatok mentése és betöltése</h2>
       <p class="muted" style="margin:0 0 12px">Mentés: minden adatot (gépek, hangárok, mozgások, csomagok, tárolások, beállítások) letölt egy fájlba. Betöltés: egy ilyen fájl adatait felveszi az adatbázisba; az azonos azonosítójú tételeket felülírja, a többihez nem nyúl.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -304,20 +320,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <span class="muted" id="impStatus"></span>
       </div>
     </div>
-    <div class="card">
-      <h2>Díjkalkulátor</h2>
-      <label for="kMtow">MTOW / kategória</label><select id="kMtow" class="catSel"></select>
-      <div class="row"><div><label for="kFs">Full Stop</label><input id="kFs" type="number" min="0" value="1"></div><div><label for="kTg">Touch and Go</label><input id="kTg" type="number" min="0" value="0"></div></div>
-      <label class="chk"><input type="checkbox" id="kLocal"> Helyi gép</label>
-      <div class="feebox"><div class="num" id="kOut">0 Ft</div><small id="kInfo"></small><div id="kTip" hidden style="margin-top:12px;background:var(--y);color:var(--k);padding:10px 12px;border-radius:4px;font-weight:600"></div></div>
-      <h3 style="margin-top:22px">Díjtábla</h3>
-      <div id="tierView"></div>
-      <h3 style="margin-top:22px">Csomagárak (bruttó)</h3>
-      <div id="pkView"></div>
-      <h3 style="margin-top:22px">Tárolási díjak</h3>
-      <div id="stView"></div>
-    </div>
-  </div>
 </section>
 
 </div></main>
