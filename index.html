@@ -324,7 +324,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       </div>
     <div class="card" id="usersCard" hidden style="margin-top:24px">
       <h2>Felhasználók és jogosultságok</h2>
-      <p class="muted" style="margin:0 0 12px"><b>Tulajdonos:</b> mindent megtehet, admin és tulajdonos jogot adhat. <b>Admin:</b> mindent, beleértve a díjakat és az adatmentést; szerkesztő és megtekintő jogot adhat. <b>Szerkesztő:</b> rögzíthet és módosíthat, a díjakhoz nem nyúlhat. <b>Megtekintő:</b> csak nézheti az adatokat. Új felhasználót a Supabase-ben kell létrehozni (Authentication → Users → Add user); alapból szerkesztő lesz.</p>
+      <p class="muted" style="margin:0 0 12px"><b>Tulajdonos:</b> mindent megtehet, admin és tulajdonos jogot adhat. <b>Admin és Szerkesztő:</b> mindent, beleértve a díjakat és az adatmentést; szerkesztő és megtekintő jogot adhat. <b>Megtekintő:</b> csak nézheti az adatokat. Új felhasználót a Supabase-ben kell létrehozni (Authentication → Users → Add user); alapból szerkesztő lesz.</p>
       <div id="usersList"><p class="muted">Betöltés…</p></div>
     </div>
     </div>
@@ -776,7 +776,7 @@ async function loadAll(){const rows=[];for(let from=0;;from+=1000){const{data,er
   for(const c of COLS)S[c]=[];S.cfg={...DEF};rows.forEach(applyRec);render()}
 function showLogin(msg){$('#login').hidden=false;$('#lErr').textContent=msg||'';$('#lErr').hidden=!msg;setTimeout(()=>$('#lEmail').focus(),50)}
 async function startData(user){if(started)return;started=true;me=user;$('#login').hidden=true;
-  const rr=await sb.rpc('my_role');if(!rr.error&&ROLES[rr.data])myRole=rr.data;else{const r=await sb.rpc('is_admin');myRole=r.data===true?'admin':'editor'}isAdmin=myRole==='owner'||myRole==='admin';canEdit=myRole!=='viewer';document.body.classList.toggle('viewer',!canEdit);
+  const rr=await sb.rpc('my_role');if(!rr.error&&ROLES[rr.data])myRole=rr.data;else{const r=await sb.rpc('is_admin');myRole=r.data===true?'admin':'editor'}isAdmin=myRole==='owner'||myRole==='admin'||myRole==='editor';canEdit=myRole!=='viewer';document.body.classList.toggle('viewer',!canEdit);
   $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+' · '+ROLES[myRole]+(canEdit?'':' (csak megtekintés)');$('#mode').append(t);
   $('#logoutBtn').hidden=false;showUser(user);
   $('#feeEditBtn').hidden=!isAdmin;$('#dataCard').hidden=!isAdmin;$('#usersCard').hidden=!isAdmin;if(isAdmin)loadUsers();if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
