@@ -43,6 +43,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--k);border-top:1px solid #33
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .tab{flex:none;font-size:19px;padding:8px 14px;min-height:44px;border:3px solid var(--y);background:var(--y);color:var(--k);text-decoration:none;border-radius:3px;display:inline-flex;align-items:center}
 .userbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-8px 0 10px}.userbar .tab.out{min-height:40px;font-size:17px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:4px;border:2px solid var(--y);background:var(--y);color:var(--k);font-weight:600;cursor:pointer;margin:0;font-size:16px}
 .ubadge{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#fff;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;font:inherit}.ubadge:hover .utxt small{color:var(--y)}.uico{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:18px}.utxt{display:flex;flex-direction:column;line-height:1.15}.utxt b{font-size:15px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.utxt small{font-size:12px;color:#aaa}
 .tab.out{background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
 .tab[aria-current=page]{background:var(--k);color:var(--y)}
@@ -294,6 +295,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <p class="note" id="sampleNote">A díjak mintaértékekkel indulnak – írja át a saját díjszabása szerint.</p>
       <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Mentés</button><button type="button" id="feeCancel" hidden>Mégse</button></p>
     </form>
+    <div class="card" id="dataCard" hidden style="grid-column:1/-1">
+      <h2>Adatok mentése és betöltése</h2>
+      <p class="muted" style="margin:0 0 12px">Mentés: minden adatot (gépek, hangárok, mozgások, csomagok, tárolások, beállítások) letölt egy fájlba. Betöltés: egy ilyen fájl adatait felveszi az adatbázisba; az azonos azonosítójú tételeket felülírja, a többihez nem nyúl.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="expBtn">Adatok mentése fájlba</button>
+        <label class="filebtn" for="impFile">Adatok betöltése fájlból…</label><input type="file" id="impFile" accept=".json,application/json" hidden>
+        <span class="muted" id="impStatus"></span>
+      </div>
+    </div>
     <div class="card">
       <h2>Díjkalkulátor</h2>
       <label for="kMtow">MTOW / kategória</label><select id="kMtow" class="catSel"></select>
@@ -755,13 +765,21 @@ async function startData(user){if(started)return;started=true;me=user;$('#login'
   const r=await sb.rpc('is_admin');isAdmin=r.data===true;
   $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+(isAdmin?' · adminisztrátor':'');$('#mode').append(t);
   $('#logoutBtn').hidden=false;showUser(user);
-  $('#feeEditBtn').hidden=!isAdmin;if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
+  $('#feeEditBtn').hidden=!isAdmin;$('#dataCard').hidden=!isAdmin;if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
   await loadAll();
   sb.channel('records-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{if(p.eventType==='DELETE'){if(p.old)dropRec(p.old.collection,p.old.id)}else applyRec(p.new);rerender()}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')toast('Az élő frissítés megszakadt – frissítse az oldalt')});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()})}
 const uName=u=>{const m=(u&&u.user_metadata)||{};return (m.name||m.full_name||m.display_name||'').trim()};
 function showUser(u){const n=uName(u),b=$('#userName');b.innerHTML='';const i=document.createElement('span');i.className='uico';i.textContent=(n||u.email||'?').trim().charAt(0).toUpperCase();const t=document.createElement('span');t.className='utxt';const a=document.createElement('b');a.textContent=n||u.email||'';t.append(a);if(n){const e=document.createElement('small');e.textContent=u.email||'';t.append(e)}else{const e=document.createElement('small');e.textContent='név megadása';t.append(e)}b.append(i,t);b.hidden=false}
 $('#userName').addEventListener('click',async()=>{const cur=uName(me),n=prompt('Az Ön neve (ez jelenik meg a menüsorban):',cur);if(n===null)return;const{data,error}=await sb.auth.updateUser({data:{name:n.trim()}});if(error){toast('A név mentése nem sikerült');return}me=data.user;showUser(me);toast('Név mentve')});
+$('#expBtn').addEventListener('click',()=>{const recs=[];for(const c of COLS)for(const x of S[c]){const{id,...d}=x;recs.push({collection:c,id,data:d})}recs.push({collection:'config',id:'settings',data:S.cfg});const blob=new Blob([JSON.stringify({format:'repter-admin-export',version:1,exported:new Date().toISOString(),records:recs},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='repter-adatok-'+dayKey(Date.now())+'.json';a.click();toast(recs.length+' tétel mentve')});
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(x){toast('A fájl nem olvasható');return}
+  const recs=(j&&Array.isArray(j.records)?j.records:[]).filter(r=>r&&typeof r.collection==='string'&&typeof r.id==='string'&&r.data&&typeof r.data==='object'&&(COLS.includes(r.collection)||(r.collection==='config'&&r.id==='settings')));
+  if(!recs.length){toast('A fájlban nincs betölthető adat');return}
+  const cnt={};recs.forEach(r=>cnt[r.collection]=(cnt[r.collection]||0)+1);const N={aircraft:'repülőgép',hangars:'hangár',movements:'mozgás',packages:'csomag',storage:'tárolás',config:'beállítás (díjak, árfolyam)'};
+  if(!confirm('Betöltés a következő adatokkal:\n\n'+Object.entries(cnt).map(([k,v])=>'• '+v+' '+(N[k]||k)).join('\n')+'\n\nAz azonos azonosítójú meglévő tételek felülíródnak. Folytatja?'))return;
+  const st=$('#impStatus');let done=0;for(let i=0;i<recs.length;i+=200){const chunk=recs.slice(i,i+200).map(r=>({collection:r.collection,id:r.id,data:r.data}));const{error}=await sb.from('records').upsert(chunk);if(error){st.textContent='Hiba: '+error.message;toast('A betöltés megszakadt');await loadAll();return}done+=chunk.length;st.textContent=done+' / '+recs.length+' betöltve…'}
+  st.textContent=done+' tétel betöltve.';toast('Betöltés kész: '+done+' tétel');await loadAll()});
 $('#logoutBtn').addEventListener('click',async()=>{const b=$('#logoutBtn');b.disabled=true;b.textContent='Kilépés…';try{await sb.auth.signOut()}catch(e){}location.reload()});
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#lBtn');btn.disabled=true;btn.textContent='Belépés…';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
