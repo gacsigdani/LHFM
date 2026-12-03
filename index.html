@@ -42,6 +42,7 @@ header{background:var(--k);color:#fff}
 nav{position:sticky;top:0;z-index:5;background:var(--k);border-top:1px solid #333}
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .tab{flex:none;font-size:19px;padding:8px 14px;min-height:44px;border:3px solid var(--y);background:var(--y);color:var(--k);text-decoration:none;border-radius:3px;display:inline-flex;align-items:center}
+.tab.out{margin-left:auto;background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
 .tab[aria-current=page]{background:var(--k);color:var(--y)}
 .tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mode{font-size:13px;color:#aaa;margin-top:10px}
@@ -58,7 +59,7 @@ nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
   <div id="mode">Adatok betöltése…</div>
 </div></header>
 <nav><div class="wrap">
-  <a class="tab" href="#mozgasok">Mozgások</a><a class="tab" href="#gepek">Repülőgépek</a><a class="tab" href="#hangarok">Hangárok</a><a class="tab" href="#csomagok">Csomagok</a><a class="tab" href="#tarolas">Tárolási díjak</a><a class="tab" href="#bevetelek">Bevételek</a><a class="tab" href="#dijak">Díjak és beállítások</a>
+  <a class="tab" href="#mozgasok">Mozgások</a><a class="tab" href="#gepek">Repülőgépek</a><a class="tab" href="#hangarok">Hangárok</a><a class="tab" href="#csomagok">Csomagok</a><a class="tab" href="#tarolas">Tárolási díjak</a><a class="tab" href="#bevetelek">Bevételek</a><a class="tab" href="#dijak">Díjak és beállítások</a><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button>
 </div></nav>
 
 <style>
@@ -749,12 +750,13 @@ async function loadAll(){const rows=[];for(let from=0;;from+=1000){const{data,er
 function showLogin(msg){$('#login').hidden=false;$('#lErr').textContent=msg||'';$('#lErr').hidden=!msg;setTimeout(()=>$('#lEmail').focus(),50)}
 async function startData(user){if(started)return;started=true;me=user;$('#login').hidden=true;
   const r=await sb.rpc('is_admin');isAdmin=r.data===true;
-  $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+(isAdmin?' · adminisztrátor':'')+' · ';$('#mode').append(t);const b=document.createElement('button');b.type='button';b.className='sm';b.id='logout';b.textContent='Kijelentkezés';b.style.cssText='color:#fff;border-color:#888;min-height:30px;padding:2px 10px';$('#mode').append(b);
-  b.addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+(isAdmin?' · adminisztrátor':'');$('#mode').append(t);
+  $('#logoutBtn').hidden=false;
   $('#feeEditBtn').hidden=!isAdmin;if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
   await loadAll();
   sb.channel('records-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{if(p.eventType==='DELETE'){if(p.old)dropRec(p.old.collection,p.old.id)}else applyRec(p.new);rerender()}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')toast('Az élő frissítés megszakadt – frissítse az oldalt')});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()})}
+$('#logoutBtn').addEventListener('click',async()=>{const b=$('#logoutBtn');b.disabled=true;b.textContent='Kilépés…';try{await sb.auth.signOut()}catch(e){}location.reload()});
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#lBtn');btn.disabled=true;btn.textContent='Belépés…';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
   btn.disabled=false;btn.textContent='Belépés';if(error){const msg=error.message||'',code=error.code||'';showLogin(code==='invalid_credentials'||msg==='Invalid login credentials'?'Hibás e-mail-cím vagy jelszó.':/api key|apikey|jwt/i.test(msg)?'A config.js-ben megadott kulcs nem érvényes ehhez a projekthez ('+msg+'). Ellenőrizze a Project URL-t és a publishable kulcsot.':/fetch|network/i.test(msg)?'Nem érhető el a Supabase – ellenőrizze a Project URL-t a config.js-ben ('+msg+').':/not confirmed/i.test(msg)?'A felhasználó nincs megerősítve – hozza létre újra „Auto Confirm User” bepipálásával.':'Sikertelen belépés: '+msg+(code?' ['+code+']':''));console.error(error);return}startData(data.user)});
