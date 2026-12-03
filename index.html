@@ -46,6 +46,9 @@ nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .calcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:end}.calcgrid .feebox{margin:0}@media(max-width:700px){.calcgrid{grid-template-columns:minmax(0,1fr)}}
 .tgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:24px}.tgrid3 h3{margin:0 0 8px}.tgrid3 .wide{grid-column:1/-1}
 #v-dijak .grid2{grid-template-columns:minmax(0,340px) minmax(0,1fr)}@media(max-width:900px){#v-dijak .grid2{grid-template-columns:minmax(0,1fr)}}
+body.viewer form.card:not(#cfgForm),body.viewer #feeLocked button,body.viewer [data-delmov],body.viewer [data-editmov],body.viewer .depin,body.viewer [data-delac],body.viewer [data-editac],body.viewer [data-delhg],body.viewer #hgForm,body.viewer [data-delpk],body.viewer [data-delst],body.viewer [data-tpay],body.viewer [data-tunpay],body.viewer #cfgForm button[type=submit]{display:none!important}
+body.viewer .log input[type=checkbox],body.viewer #movList input,body.viewer #pkList input,body.viewer #stList input,body.viewer #acProfile input,body.viewer [data-toggleon]{pointer-events:none;opacity:.6}body.viewer #cfgForm input{pointer-events:none}
+body.viewer .grid2{grid-template-columns:minmax(0,1fr)!important}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:4px;border:2px solid var(--y);background:var(--y);color:var(--k);font-weight:600;cursor:pointer;margin:0;font-size:16px}
 .ubadge{flex:none;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#fff;padding:4px 8px;min-height:44px;cursor:pointer;text-align:left;font:inherit}.ubadge:hover .utxt small{color:var(--y)}.uico{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:18px}.utxt{display:flex;flex-direction:column;line-height:1.15}.utxt b{font-size:15px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.utxt small{font-size:12px;color:#aaa}
 .tab.out{background:transparent;color:#fff;border-color:#666;cursor:pointer;font-family:'Barlow Condensed'}.tab.out:hover{border-color:var(--y);color:var(--y)}
@@ -319,6 +322,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <label class="filebtn" for="impFile">Adatok betöltése fájlból…</label><input type="file" id="impFile" accept=".json,application/json" hidden>
         <span class="muted" id="impStatus"></span>
       </div>
+    <div class="card" id="usersCard" hidden style="margin-top:24px">
+      <h2>Felhasználók és jogosultságok</h2>
+      <p class="muted" style="margin:0 0 12px"><b>Tulajdonos:</b> mindent megtehet, admin és tulajdonos jogot adhat. <b>Admin:</b> mindent, beleértve a díjakat és az adatmentést; szerkesztő és megtekintő jogot adhat. <b>Szerkesztő:</b> rögzíthet és módosíthat, a díjakhoz nem nyúlhat. <b>Megtekintő:</b> csak nézheti az adatokat. Új felhasználót a Supabase-ben kell létrehozni (Authentication → Users → Add user); alapból szerkesztő lesz.</p>
+      <div id="usersList"><p class="muted">Betöltés…</p></div>
+    </div>
     </div>
 </section>
 
@@ -379,13 +387,14 @@ let db=null,canWrite=true;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
 
 /* storage: Supabase */
-let sb=null,me=null,isAdmin=false,started=false;
+let sb=null,me=null,isAdmin=false,started=false,myRole='editor',canEdit=true;
+const ROLES={owner:'Tulajdonos',admin:'Admin',editor:'Szerkesztő',viewer:'Megtekintő'};
 const COLS=['aircraft','hangars','movements','packages','storage'];
 function applyRec(r){if(!r)return;if(r.collection==='config'){if(r.id==='settings')S.cfg={...DEF,...(r.data||{})};return}if(!COLS.includes(r.collection))return;const arr=S[r.collection],i=arr.findIndex(x=>x.id===r.id),o={...(r.data||{}),id:r.id};if(i>=0)arr[i]=o;else arr.push(o)}
 function dropRec(col,id){if(S[col])S[col]=S[col].filter(x=>x.id!==id)}
 let rrT=null;function rerender(){clearTimeout(rrT);rrT=setTimeout(render,40)}
-async function save(col,id,obj){applyRec({collection:col,id,data:obj});render();const{error}=await sb.from('records').upsert({collection:col,id,data:obj});if(error)fail(error)}
-async function del(col,id){dropRec(col,id);render();const{error}=await sb.from('records').delete().eq('collection',col).eq('id',id);if(error)fail(error)}
+async function save(col,id,obj){if(!canEdit){toast('Csak megtekintési joga van');return}applyRec({collection:col,id,data:obj});render();const{error}=await sb.from('records').upsert({collection:col,id,data:obj});if(error)fail(error)}
+async function del(col,id){if(!canEdit){toast('Csak megtekintési joga van');return}dropRec(col,id);render();const{error}=await sb.from('records').delete().eq('collection',col).eq('id',id);if(error)fail(error)}
 async function saveCfg(c){if(!isAdmin){toast('A díjakat csak adminisztrátor módosíthatja');return}S.cfg={...DEF,...c};render();const{error}=await sb.from('records').upsert({collection:'config',id:'settings',data:c});if(error)fail(error)}
 function fail(e){console.error(e);toast(e&&(e.code==='42501'||/row-level security|permission/i.test(e.message||''))?'Nincs jogosultsága ehhez a művelethez':'Mentés nem sikerült – ellenőrizze az internetkapcsolatot');loadAll()}
 
@@ -767,10 +776,10 @@ async function loadAll(){const rows=[];for(let from=0;;from+=1000){const{data,er
   for(const c of COLS)S[c]=[];S.cfg={...DEF};rows.forEach(applyRec);render()}
 function showLogin(msg){$('#login').hidden=false;$('#lErr').textContent=msg||'';$('#lErr').hidden=!msg;setTimeout(()=>$('#lEmail').focus(),50)}
 async function startData(user){if(started)return;started=true;me=user;$('#login').hidden=true;
-  const r=await sb.rpc('is_admin');isAdmin=r.data===true;
-  $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+(isAdmin?' · adminisztrátor':'');$('#mode').append(t);
+  const rr=await sb.rpc('my_role');if(!rr.error&&ROLES[rr.data])myRole=rr.data;else{const r=await sb.rpc('is_admin');myRole=r.data===true?'admin':'editor'}isAdmin=myRole==='owner'||myRole==='admin';canEdit=myRole!=='viewer';document.body.classList.toggle('viewer',!canEdit);
+  $('#mode').innerHTML='';const t=document.createElement('span');t.textContent='Bejelentkezve: '+(user.email||'')+' · '+ROLES[myRole]+(canEdit?'':' (csak megtekintés)');$('#mode').append(t);
   $('#logoutBtn').hidden=false;showUser(user);
-  $('#feeEditBtn').hidden=!isAdmin;$('#dataCard').hidden=!isAdmin;if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
+  $('#feeEditBtn').hidden=!isAdmin;$('#dataCard').hidden=!isAdmin;$('#usersCard').hidden=!isAdmin;if(isAdmin)loadUsers();if(!isAdmin){const n=document.createElement('p');n.className='muted';n.textContent='A díjakat csak adminisztrátor módosíthatja.';$('#feeLocked').append(n)}
   await loadAll();
   sb.channel('records-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{if(p.eventType==='DELETE'){if(p.old)dropRec(p.old.collection,p.old.id)}else applyRec(p.new);rerender()}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')toast('Az élő frissítés megszakadt – frissítse az oldalt')});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()})}
@@ -785,6 +794,11 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
   if(!confirm('Betöltés a következő adatokkal:\n\n'+Object.entries(cnt).map(([k,v])=>'• '+v+' '+(N[k]||k)).join('\n')+'\n\nAz azonos azonosítójú meglévő tételek felülíródnak. Folytatja?'))return;
   const st=$('#impStatus');let done=0;for(let i=0;i<recs.length;i+=200){const chunk=recs.slice(i,i+200).map(r=>({collection:r.collection,id:r.id,data:r.data}));const{error}=await sb.from('records').upsert(chunk);if(error){st.textContent='Hiba: '+error.message;toast('A betöltés megszakadt');await loadAll();return}done+=chunk.length;st.textContent=done+' / '+recs.length+' betöltve…'}
   st.textContent=done+' tétel betöltve.';toast('Betöltés kész: '+done+' tétel');await loadAll()});
+async function loadUsers(){const box=$('#usersList');const{data,error}=await sb.rpc('list_users');
+  if(error){box.innerHTML='<p class="regerr">A felhasználók nem tölthetők be. Futtassa le a szerepkorok.sql fájlt a Supabase-ben. ('+esc(error.message)+')</p>';return}
+  const opts=r=>Object.entries(ROLES).filter(([k])=>myRole==='owner'||k==='editor'||k==='viewer'||k===r).map(([k,v])=>'<option value="'+k+'"'+(k===r?' selected':'')+'>'+v+'</option>').join('');
+  box.innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Felhasználó</th><th>Utolsó belépés</th><th>Szerepkör</th></tr></thead><tbody>'+data.map(u=>{const locked=myRole!=='owner'&&(u.role==='owner'||u.role==='admin');return '<tr><td><b>'+esc(u.name||u.email)+'</b>'+(u.name?'<br><span class="muted">'+esc(u.email)+'</span>':'')+(me&&u.id===me.id?' <span class="tag arr">Ön</span>':'')+'</td><td>'+(u.last_sign_in?esc(new Date(u.last_sign_in).toLocaleString('hu-HU')):'<span class="muted">még nem lépett be</span>')+'</td><td>'+(locked?esc(ROLES[u.role]):'<select data-uid="'+esc(u.id)+'" aria-label="Szerepkör" style="width:auto">'+opts(u.role)+'</select>')+'</td></tr>'}).join('')+'</tbody></table></div>'}
+$('#usersList').addEventListener('change',async e=>{const id=e.target.dataset.uid;if(!id)return;const{error}=await sb.rpc('set_role',{target:id,new_role:e.target.value});if(error)toast(error.message);else toast('Szerepkör mentve: '+ROLES[e.target.value]+(me&&id===me.id?' – a változás a következő belépéskor lép életbe':''));loadUsers()});
 $('#logoutBtn').addEventListener('click',async()=>{const b=$('#logoutBtn');b.disabled=true;b.textContent='Kilépés…';try{await sb.auth.signOut()}catch(e){}location.reload()});
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#lBtn');btn.disabled=true;btn.textContent='Belépés…';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
