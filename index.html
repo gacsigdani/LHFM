@@ -223,7 +223,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </form>
     <div>
       <div class="bar"><div><label for="aSearch">Keresés</label><input id="aSearch" placeholder="lajstrom, típus, tulajdonos"></div>
-        <div><label for="aFilter">Mutasd</label><select id="aFilter"><option value="all">Mind</option><option value="local">Csak helyi</option><option value="on">A reptéren</option><option value="off">Távol</option></select></div></div>
+        <div><label for="aFilter">Mutasd</label><select id="aFilter"><option value="all">Mind</option><option value="local">Csak helyi</option><option value="on">A reptéren</option><option value="off">Távol</option></select></div>
+        <div><label for="aHgF">Hangár</label><select id="aHgF"><option value="all">Minden hangár</option></select></div></div>
       <div class="card profile" id="acProfile" hidden></div>
       <div id="acList"></div>
     </div>
@@ -700,9 +701,16 @@ td.n,th.n{text-align:right;white-space:nowrap}
         rowFeeShow();
     }
     function renderAc() {
+        const hs = hgSorted(), hfSel = $('#aHgF'), hfCur = hfSel.value || 'all';
+        hfSel.innerHTML = '<option value="all">Minden hangár</option>' + hs.map(h => '<option value="' + esc(h.id) + '">' + esc(h.name) + ' (' + S.aircraft.filter(a => a.hangar === h.id).length + ')</option>').join('') + '<option value="none">Kültéri / nincs hangár (' + S.aircraft.filter(a => !hs.some(h => h.id === a.hangar)).length + ')</option>';
+        hfSel.value = hfCur === 'all' || hfCur === 'none' || hs.some(h => h.id === hfCur) ? hfCur : 'all';
+        const hf = hfSel.value;
         const q = $('#aSearch').value.toLowerCase(), f = $('#aFilter').value;
-        const list = S.aircraft.filter(a => (!q || [a.id, a.type, a.owner].join(' ').toLowerCase().includes(q)) && (f === 'all' || (f === 'local' && a.local) || (f === 'on' && onField(a)) || (f === 'off' && !onField(a)))).sort((a, b) => a.id.localeCompare(b.id));
-        $('#aHangar').innerHTML = '<option value="">Kültéri / nincs hangár</option>' + hgSorted().map(h => '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>').join('');
+        const list = S.aircraft.filter(a => (hf === 'all' || (hf === 'none' ? !hs.some(h => h.id === a.hangar) : a.hangar === hf)) && (!q || [a.id, a.type, a.owner].join(' ').toLowerCase().includes(q)) && (f === 'all' || (f === 'local' && a.local) || (f === 'on' && onField(a)) || (f === 'off' && !onField(a)))).sort((a, b) => a.id.localeCompare(b.id));
+        const ahCur = $('#aHangar').value;
+        $('#aHangar').innerHTML = '<option value="">Kültéri / nincs hangár</option>' + hs.map(h => '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>').join('');
+        if (hs.some(h => h.id === ahCur))
+            $('#aHangar').value = ahCur;
         if (!S.aircraft.length) {
             $('#acList').innerHTML = '<div class="empty">Még nincs repülőgép a nyilvántartásban. Vegye fel a helyi gépeket lajstromjellel, MTOW-val és hangárral.</div>';
             return;
@@ -1210,6 +1218,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     });
     $('#aSearch').addEventListener('input', renderAc);
     $('#aFilter').addEventListener('input', renderAc);
+    $('#aHgF').addEventListener('input', renderAc);
     $('#movList').addEventListener('click', e => {
         const ed = e.target.dataset.editmov, dn = e.target.dataset.depnow;
         if (ed) {
