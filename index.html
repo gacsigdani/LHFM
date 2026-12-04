@@ -383,8 +383,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <div class="row"><div><label for="fuLic">Engedély száma</label><input id="fuLic"></div><div><label for="fuSite">Telephelye</label><input id="fuSite"></div></div>
         <label for="fuDoc">Bizonylat / szállítólevél száma</label><input id="fuDoc">
       </div>
-      <div id="fuSaleW"><label for="fuReg">Lajstromjel (repülőgép)</label><input id="fuReg" list="regList" style="text-transform:uppercase" placeholder="HA-…"></div>
-      <label for="fuNote">Megjegyzés</label><input id="fuNote">
+      <div id="fuSaleW" hidden><input id="fuReg" type="hidden"></div><input id="fuNote" type="hidden">
       <div class="feebox"><div class="num" id="fuOut">–</div><small id="fuInfo"></small></div>
       <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit" id="fuSubmit">Rögzítés</button><button type="button" id="fuCancel" hidden>Mégse</button></p>
     </form>
@@ -1658,8 +1657,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const FDEC = [['ertekesites', '5.1 Értékesítés'], ['elszallitas', '5.2 Elszállítás/átminősítés'], ['atadas', '5.3 Átadás más telephelyre'], ['uresvaltas', '5.4 Üresváltás'], ['sajat', '5.5 Saját felhasználás'], ['mintavetel', '5.6 Mintavétel'], ['hiany', '5.7 Készletfelvétellel megállapított hiány']];
     const FDEF = { date: '2026-12-01', company: 'Meidl Airport Kft. Fertőszentmiklós 9444 Pf20', esz98: { stock: 7519.43, counter: 242223 }, kerozin: { stock: 7213.55, counter: 159351 }, avgas: { stock: 8522.72, counter: 930293 } };
     const fIsInc = k => FINC.some(x => x[0] === k);
-    const fKindName = k => { if (k === 'counter')
-        return 'Számlálóállás beállítása'; const x = FINC.concat(FDEC).find(y => y[0] === k); return x ? x[1] : k; };
+    const fKindName = k => {
+        if (k === 'counter')
+            return 'Számlálóállás beállítása';
+        const x = FINC.concat(FDEC).find(y => y[0] === k);
+        return x ? x[1] : k;
+    };
     const isOwner = () => myRole === 'owner';
     const fAllowed = k => isOwner() || k === 'beszerzes' || FDEC.some(y => y[0] === k);
     const fName = f => { const x = FUELS.find(y => y[0] === f); return x ? x[1] : f; };
@@ -1719,7 +1722,6 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function updFu() {
         const k = $('#fuKind').value, f = radio('fu'), q = +$('#fuQty').value || 0, inc = fIsInc(k);
         $('#fuInW').hidden = !inc;
-        $('#fuSaleW').hidden = k !== 'ertekesites';
         $('#fuQtyLbl').textContent = k === 'counter' ? 'Mechanikus számláló állása' : 'Mennyiség (liter)';
         $('#fuQty').step = k === 'counter' ? '1' : '0.01';
         $('#fuQty').min = k === 'counter' ? '0' : '0.01';
@@ -1851,7 +1853,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const day = $('#fuDay').value || today;
         $('#fuReport').innerHTML = '<div class="phead"><div><b>4. melléklet a 45/2016. (XI.29.) NGM rendelethez</b><br><span class="muted">' + esc(I.company) + '</span></div><b>Dátum: ' + esc(dt(day)) + '</b></div><div class="scroll">' + fuReportHtml(day) + '</div>';
         const items = S.fuel.filter(x => x.date === day).sort((a, b) => String(a.time).localeCompare(String(b.time)));
-        $('#fuList').innerHTML = items.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Idő</th><th>Üzemanyag</th><th>Mozgás</th><th class="n">Liter</th><th>Partner / gép</th><th>Megjegyzés</th><th>Rögzítette</th><th></th></tr></thead><tbody>' + items.map(x => { const inc = fIsInc(x.kind), ctr = x.kind === 'counter', may = fAllowed(x.kind) && (!ctr || isOwner()); return '<tr><td>' + esc(x.time || '') + '</td><td>' + esc(fName(x.fuel)) + '</td><td>' + esc(fKindName(x.kind)) + '</td><td class="n" style="color:' + (inc ? 'var(--ok)' : 'inherit') + '"><b>' + (ctr ? 'számláló: ' + cnt(x.qty) : (inc ? '+' : '−') + lit(x.qty)) + '</b></td><td>' + esc(inc ? [x.supplier, x.license, x.site, x.doc].filter(Boolean).join(' · ') : x.reg || '') + '</td><td>' + esc(x.note || '') + '</td><td class="muted">' + esc(x.by || '') + '</td><td style="white-space:nowrap">' + (may ? '<button class="sm" type="button" data-editfu="' + esc(x.id) + '">Szerk.</button> <button class="sm del" type="button" data-delfu="' + esc(x.id) + '">Törlés</button>' : '<span class="muted">csak tulajdonos</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Ezen a napon nincs rögzített üzemanyag-mozgás.</div>';
+        $('#fuList').innerHTML = items.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Idő</th><th>Üzemanyag</th><th>Mozgás</th><th class="n">Liter</th><th>Szállító / partner</th><th>Rögzítette</th><th></th></tr></thead><tbody>' + items.map(x => { const inc = fIsInc(x.kind), ctr = x.kind === 'counter', may = fAllowed(x.kind) && (!ctr || isOwner()); return '<tr><td>' + esc(x.time || '') + '</td><td>' + esc(fName(x.fuel)) + '</td><td>' + esc(fKindName(x.kind)) + '</td><td class="n" style="color:' + (inc ? 'var(--ok)' : 'inherit') + '"><b>' + (ctr ? 'számláló: ' + cnt(x.qty) : (inc ? '+' : '−') + lit(x.qty)) + '</b></td><td>' + esc(inc ? [x.supplier, x.license, x.site, x.doc].filter(Boolean).join(' · ') : x.reg || '') + '</td><td class="muted">' + esc(x.by || '') + '</td><td style="white-space:nowrap">' + (may ? '<button class="sm" type="button" data-editfu="' + esc(x.id) + '">Szerk.</button> <button class="sm del" type="button" data-delfu="' + esc(x.id) + '">Törlés</button>' : '<span class="muted">csak tulajdonos</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Ezen a napon nincs rögzített üzemanyag-mozgás.</div>';
         renderFuelMonth();
         if (document.activeElement && $('#fuInitCard').contains(document.activeElement))
             return;
