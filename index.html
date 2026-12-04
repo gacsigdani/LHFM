@@ -686,7 +686,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function renderAc() {
         const q = $('#aSearch').value.toLowerCase(), f = $('#aFilter').value;
         const list = S.aircraft.filter(a => (!q || [a.id, a.type, a.owner].join(' ').toLowerCase().includes(q)) && (f === 'all' || (f === 'local' && a.local) || (f === 'on' && onField(a)) || (f === 'off' && !onField(a)))).sort((a, b) => a.id.localeCompare(b.id));
-        $('#aHangar').innerHTML = '<option value="">Kültéri / nincs hangár</option>' + S.hangars.map(h => '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>').join('');
+        $('#aHangar').innerHTML = '<option value="">Kültéri / nincs hangár</option>' + hgSorted().map(h => '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>').join('');
         if (!S.aircraft.length) {
             $('#acList').innerHTML = '<div class="empty">Még nincs repülőgép a nyilvántartásban. Vegye fel a helyi gépeket lajstromjellel, MTOW-val és hangárral.</div>';
             return;
@@ -694,11 +694,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#acList').innerHTML = '<div class="scroll"><table class="stack"><thead><tr><th>Lajstrom</th><th>Típus</th><th>MTOW</th><th>Hangár</th><th>Üzembentartó</th><th>Állapot</th><th class="n">Tárolási díj (havi)</th><th class="n">Leszállási díj</th><th></th></tr></thead><tbody>' +
             list.map(a => { const on = onField(a); return '<tr><td class="reg">' + esc(a.id) + (a.local ? '' : ' <span class="tag dep">vendég</span>') + ((p => p ? ' <span class="tag arr">' + PK[p.kind].split(' ')[0].toLowerCase() + ' csomag</span>' : '')(pkFor(a.id, Date.now()))) + '</td><td>' + esc(a.type) + '</td><td>' + esc(catName(a.cat)) + '</td><td>' + esc(hangarName(a.hangar)) + '</td><td>' + esc(a.owner) + '</td><td>' + stBtn(a) + '</td><td class="n">' + stFeeCell(a) + '</td><td class="n">' + (a.local ? 'díjmentes' : (r => ft(r.net) + '<br><span class="muted">' + eu(r.eur) + '</span>')(fee(a.cat, false, 1))) + '</td><td style="white-space:nowrap"><button class="sm" type="button" data-editac="' + esc(a.id) + '">Szerk.</button>' + (a.local ? ' <button class="sm" type="button" data-prof="' + esc(a.id) + '">Profil</button>' : '') + ' <button class="sm del" type="button" data-delac="' + esc(a.id) + '">Törlés</button></td></tr>'; }).join('') + '</tbody></table></div>';
     }
+    const hgSorted = () => S.hangars.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'hu', { numeric: true, sensitivity: 'base' }));
     let hgEdit = null;
     function renderHangars() {
         if (hgEdit && document.activeElement && document.activeElement.closest && document.activeElement.closest('.hcard.editing'))
             return;
-        const groups = S.hangars.map(h => ({ h, ac: S.aircraft.filter(a => a.hangar === h.id) }));
+        const groups = hgSorted().map(h => ({ h, ac: S.aircraft.filter(a => a.hangar === h.id) }));
         const loose = S.aircraft.filter(a => a.local && !S.hangars.some(h => h.id === a.hangar));
         if (!S.hangars.length && !loose.length) {
             $('#hgList').innerHTML = '<div class="empty" style="grid-column:1/-1">Még nincs hangár. Adja hozzá a hangárokat a férőhelyükkel, majd a Repülőgépek fülön rendelje hozzájuk a gépeket.</div>';
