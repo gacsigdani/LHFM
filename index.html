@@ -125,6 +125,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .hcard.editing{border-top-color:var(--k)}.hcard.editing label:first-child{margin-top:0}
 body.viewer [data-edithg]{display:none!important}
 .pdfcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 16px}.pdfcols .chk{margin-top:8px}
+.tag.fee0{background:var(--ok);color:#fff}
 .tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #login{position:fixed;inset:0;z-index:100;background:var(--k);display:grid;place-items:center;padding:20px}#login .lbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:8px;padding:24px;border-top:8px solid var(--y)}#login .signrow{margin-bottom:12px}
 .tag.unpaid{background:var(--red);color:#fff;margin-top:4px}
@@ -217,6 +218,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <label for="aOwner">Üzembentartó / tulajdonos</label><input id="aOwner">
       <label for="aNote">Megjegyzés</label><input id="aNote">
       <label class="chk"><input type="checkbox" id="aLocal" checked> Helyi bázisú gép</label>
+      <label class="chk" id="aNoFeeW"><input type="checkbox" id="aNoFee"> Nem kell hangárbérleti (tárolási) díjat fizetnie</label>
       <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Mentés</button><button type="button" id="acCancel" hidden>Mégse</button></p>
     </form>
     <div>
@@ -413,6 +415,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function stFeeCell(a) {
         if (!a.local)
             return '';
+        if (a.noFee)
+            return '<span class="tag fee0">díjmentes</span>';
         if (!STC.some(c => c[0] === a.cat))
             return '<span class="muted">válasszon tárolási kategóriát</span>';
         const e = pkEur('stMonth', a.cat);
@@ -914,8 +918,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function getPdf() {
         if (!pdfLib) {
             const srcs = [['https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'], ['https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js', 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js']];
-            const tryAt = i => i >= srcs.length ? Promise.reject(new Error('a PDF-könyvtár nem tölthető le')) : loadScript(srcs[i][0]).then(() => loadScript(srcs[i][1])).then(() => { if (!window.pdfMake || !window.pdfMake.createPdf)
-                throw new Error('hiányos PDF-könyvtár'); return window.pdfMake; }).catch(() => tryAt(i + 1));
+            const tryAt = i => i >= srcs.length ? Promise.reject(new Error('a PDF-könyvtár nem tölthető le')) : loadScript(srcs[i][0]).then(() => loadScript(srcs[i][1])).then(() => {
+                if (!window.pdfMake || !window.pdfMake.createPdf)
+                    throw new Error('hiányos PDF-könyvtár');
+                return window.pdfMake;
+            }).catch(() => tryAt(i + 1));
             pdfLib = tryAt(0).catch(e => { pdfLib = null; throw e; });
         }
         return pdfLib;
@@ -998,11 +1005,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
         fr.contentDocument.open();
         fr.contentDocument.write(html);
         fr.contentDocument.close();
-        setTimeout(() => { try {
-            fr.contentWindow.focus();
-            fr.contentWindow.print();
-        }
-        catch (e) { } setTimeout(() => fr.remove(), 60000); }, 300);
+        setTimeout(() => {
+            try {
+                fr.contentWindow.focus();
+                fr.contentWindow.print();
+            }
+            catch (e) { }
+            setTimeout(() => fr.remove(), 60000);
+        }, 300);
     }
     $('#pdfMake').addEventListener('click', async () => {
         const o = readPdfCols();
@@ -1024,13 +1034,16 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (doc) {
             try {
                 const pm = await getPdf();
-                const blob = await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('időtúllépés')), 30000); try {
-                    pm.createPdf(doc).getBlob(b => { clearTimeout(t); ok(b); });
-                }
-                catch (e) {
-                    clearTimeout(t);
-                    no(e);
-                } });
+                const blob = await new Promise((ok, no) => {
+                    const t = setTimeout(() => no(new Error('időtúllépés')), 30000);
+                    try {
+                        pm.createPdf(doc).getBlob(b => { clearTimeout(t); ok(b); });
+                    }
+                    catch (e) {
+                        clearTimeout(t);
+                        no(e);
+                    }
+                });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = name;
@@ -1059,6 +1072,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     /* aircraft form */
     function setAcCats() {
         const loc = $('#aLocal').checked, L = loc ? STC : CATS, sel = $('#aMtow'), cur = sel.value;
+        $('#aNoFeeW').hidden = !loc;
         sel.innerHTML = '<option value="">Válasszon…</option>' + L.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join('');
         if (L.some(c => c[0] === cur))
             sel.value = cur;
@@ -1149,7 +1163,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             const { id: _ } = x, o = __rest(x, ["id"]);
             return o;
         })();
-        await save('aircraft', reg, Object.assign(Object.assign({}, prev), { created: prev.created || Date.now(), type: $('#aType').value.trim().toUpperCase(), cat: $('#aMtow').value, hangar: $('#aHangar').value, owner: $('#aOwner').value.trim(), note: $('#aNote').value.trim(), local: $('#aLocal').checked }));
+        await save('aircraft', reg, Object.assign(Object.assign({}, prev), { created: prev.created || Date.now(), type: $('#aType').value.trim().toUpperCase(), cat: $('#aMtow').value, hangar: $('#aHangar').value, owner: $('#aOwner').value.trim(), note: $('#aNote').value.trim(), local: $('#aLocal').checked, noFee: $('#aLocal').checked && $('#aNoFee').checked }));
         toast(reg + ' mentve');
         acReset();
     });
@@ -1172,6 +1186,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             $('#aReg').value = a.id;
             setType(a.type || '');
             $('#aLocal').checked = !!a.local;
+            $('#aNoFee').checked = !!a.noFee;
             setAcCats();
             $('#aMtow').value = a.local ? (STC.some(c => c[0] === a.cat) ? a.cat : '') : normCat(a.cat);
             $('#aHangar').value = a.hangar || '';
@@ -1457,6 +1472,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             const mo = profYear + '-' + pad(i + 1), r = monRec(a.id, mo), fut = mo > cur, pre = mo < since && !r, paid = !!(r && r.paid);
             if (pre)
                 return '<div class="mcell fut"><b>' + l.replace('.', '') + '</b><small>a tárolás kezdete előtt</small></div>';
+            if (a.noFee && !r)
+                return '<div class="mcell ok"><b>' + l.replace('.', '') + '</b><span>0 €</span><small>díjmentes</small></div>';
             const ge = r ? r.grossEur : r2(e * VAT), gh = r ? r.gross : huf(e * VAT);
             if (paid)
                 paidN++;
@@ -1468,7 +1485,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }).join('');
         const other = S.storage.filter(s => s.reg === a.id && !s.month).sort((x, y) => y.start.localeCompare(x.start));
         box.innerHTML = '<div class="phead"><div><h2 style="margin:0">' + esc(a.id) + ' <span class="muted" style="font-size:18px">' + esc(a.type || '') + '</span></h2><p class="muted" style="margin:4px 0 0">Helyi bázisú gép · ' + esc(catName(a.cat) || 'nincs tárolási kategória') + ' · ' + esc(hangarName(a.hangar)) + (a.owner ? ' · ' + esc(a.owner) : '') + '</p></div><button type="button" class="sm" id="profClose">Bezárás</button></div>' +
-            (hasCat ? '<p style="margin:12px 0 0">Havi tárolási díj: <b>' + eu0(e) + ' + ÁFA</b> <span class="muted">(' + ft(huf(e)) + ' nettó · ' + eu(r2(e * VAT)) + ' / ' + ft(huf(e * VAT)) + ' bruttó)</span></p>' : '<p style="color:var(--red);font-weight:600">A géphez nincs tárolási kategória megadva – a Szerk. gombbal állítsa be.</p>') +
+            (a.noFee ? '<p style="margin:12px 0 0">Havi tárolási díj: <span class="tag fee0">díjmentes</span> <span class="muted">– ez a gép nem fizet hangárbérleti díjat</span></p>' : hasCat ? '<p style="margin:12px 0 0">Havi tárolási díj: <b>' + eu0(e) + ' + ÁFA</b> <span class="muted">(' + ft(huf(e)) + ' nettó · ' + eu(r2(e * VAT)) + ' / ' + ft(huf(e * VAT)) + ' bruttó)</span></p>' : '<p style="color:var(--red);font-weight:600">A géphez nincs tárolási kategória megadva – a Szerk. gombbal állítsa be.</p>') +
             '<div class="yearnav"><label for="pSince" style="margin:0">Tárolás kezdete</label><input id="pSince" type="month" value="' + esc(since) + '" style="width:auto"><span style="flex:0 0 12px"></span><button type="button" class="sm" data-py="-1" aria-label="Előző év">‹</button><b>' + profYear + '</b><button type="button" class="sm" data-py="1" aria-label="Következő év">›</button><span class="muted">' + paidN + ' hónap fizetve' + (dueH ? ' · <b style="color:var(--red)">hátralék: ' + ft(dueH) + ' / ' + eu(r2(dueE)) + '</b>' : '') + '</span></div>' +
             '<div class="mgrid">' + cells + '</div>' +
             (other.length ? '<h3 style="margin-top:18px">Egyéb rögzített tárolások</h3><ul class="olist">' + other.map(s => '<li>' + esc(dt(s.start) + ' – ' + dt(s.end || s.start)) + ' · ' + (s.kind === 'day' ? esc(s.days) + ' nap' : '31 nap') + ' · ' + eu(s.grossEur) + ' bruttó · ' + (s.paid ? '<span class="st-on">fizetve</span>' : '<span style="color:var(--red)">nincs fizetve</span>') + '</li>').join('') + '</ul>' : '');
@@ -1515,7 +1532,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
                 await save('storage', id, Object.assign(Object.assign({}, o), { paid: on, paidAt: on ? Date.now() : null }));
         }
         else if (on) {
-            const ne = pkEur('stMonth', a.cat), [y, m] = mo.split('-').map(Number), last = mo + '-' + pad(new Date(y, m, 0).getDate());
+            const ne = a.noFee ? 0 : pkEur('stMonth', a.cat), [y, m] = mo.split('-').map(Number), last = mo + '-' + pad(new Date(y, m, 0).getDate());
             await save('storage', 'sm-' + a.id + '-' + mo, { reg: a.id, cat: a.cat, kind: 'month', month: mo, start: mo + '-01', end: last, days: new Date(y, m, 0).getDate(), netEur: r2(ne), net: huf(ne), grossEur: r2(ne * VAT), gross: huf(ne * VAT), paid: true, paidAt: Date.now(), created: Date.now() });
         }
         toast(a.id + ' · ' + mo.replace('-', '.') + '. ' + (on ? 'fizetve' : 'nincs fizetve'));
@@ -1532,18 +1549,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
             const r = monRec(a.id, mo), has = STC.some(c => c[0] === a.cat);
             if (r && r.paid)
                 paid.push({ a, r });
-            else if (!has || mo < sinceOf(a))
+            else if (a.noFee || !has || mo < sinceOf(a))
                 skip.push(a);
             else
                 unpaid.push({ a, ge: r2(pkEur('stMonth', a.cat) * VAT) });
         }
         const sP = paid.reduce((s, x) => s + (+x.r.gross || 0), 0), sPE = r2(paid.reduce((s, x) => s + (+x.r.grossEur || 0), 0)), sU = unpaid.reduce((s, x) => s + huf(x.ge), 0), sUE = r2(unpaid.reduce((s, x) => s + x.ge, 0));
-        $('#tTiles').innerHTML = '<div class="tile"><span>Befizette</span><b>' + paid.length + ' gép</b><small>' + ft(sP) + ' / ' + eu(sPE) + '</small></div><div class="tile due"><span>Nem fizette</span><b>' + unpaid.length + ' gép</b><small>' + ft(sU) + ' / ' + eu(sUE) + ' hátralék</small></div><div class="tile"><span>Helyi gépek</span><b>' + locals.length + '</b><small>' + (skip.length ? skip.length + ' gépnél nem esedékes / nincs kategória' : 'mind esedékes') + '</small></div>';
+        $('#tTiles').innerHTML = '<div class="tile"><span>Befizette</span><b>' + paid.length + ' gép</b><small>' + ft(sP) + ' / ' + eu(sPE) + '</small></div><div class="tile due"><span>Nem fizette</span><b>' + unpaid.length + ' gép</b><small>' + ft(sU) + ' / ' + eu(sUE) + ' hátralék</small></div><div class="tile"><span>Helyi gépek</span><b>' + locals.length + '</b><small>' + (skip.length ? skip.length + ' gépnél nem esedékes / díjmentes' : 'mind esedékes') + '</small></div>';
         const rowP = x => '<li><span><span class="reg">' + esc(x.a.id) + '</span> <span class="muted">' + esc(x.a.type || '') + ' · ' + esc(catName(x.a.cat)) + '</span></span><span class="n">' + eu(x.r.grossEur) + '<br><span class="muted">' + (x.r.paidAt ? new Date(x.r.paidAt).toLocaleDateString('hu-HU') : '') + '</span></span><span class="acts"><button class="sm" type="button" data-tprof="' + esc(x.a.id) + '">Profil</button> <button class="sm" type="button" data-tunpay="' + esc(x.a.id) + '">Visszavonás</button></span></li>';
         const rowU = x => '<li><span><span class="reg">' + esc(x.a.id) + '</span> <span class="muted">' + esc(x.a.type || '') + ' · ' + esc(catName(x.a.cat)) + (x.a.owner ? ' · ' + esc(x.a.owner) : '') + '</span></span><span class="n">' + eu(x.ge) + '<br><span class="muted">' + ft(huf(x.ge)) + '</span></span><span class="acts"><button class="sm" type="button" data-tprof="' + esc(x.a.id) + '">Profil</button> <button class="sm pri" type="button" data-tpay="' + esc(x.a.id) + '">Fizetve</button></span></li>';
         box.innerHTML = '<div class="card tcol"><h3><span class="dot ok"></span>Befizette (' + paid.length + ')</h3>' + (paid.length ? '<ul class="tlist">' + paid.map(rowP).join('') + '</ul>' : '<p class="muted">Ebben a hónapban még senki nem fizetett.</p>') + '</div>' +
             '<div class="card tcol"><h3><span class="dot due"></span>Nem fizette (' + unpaid.length + ')</h3>' + (unpaid.length ? '<ul class="tlist">' + unpaid.map(rowU).join('') + '</ul>' : '<p class="muted">Mindenki befizette ezt a hónapot.</p>') + '</div>' +
-            (skip.length ? '<div class="card tcol" style="grid-column:1/-1"><h3 class="muted">Nem esedékes ebben a hónapban</h3><p class="muted" style="margin:0">' + skip.map(a => esc(a.id) + (STC.some(c => c[0] === a.cat) ? ' (tárolás kezdete: ' + esc(sinceOf(a).replace('-', '.')) + '.)' : ' (nincs tárolási kategória)')).join(' · ') + '</p></div>' : '');
+            (skip.length ? '<div class="card tcol" style="grid-column:1/-1"><h3 class="muted">Nem esedékes vagy díjmentes ebben a hónapban</h3><p class="muted" style="margin:0">' + skip.map(a => esc(a.id) + (a.noFee ? ' (díjmentes)' : STC.some(c => c[0] === a.cat) ? ' (tárolás kezdete: ' + esc(sinceOf(a).replace('-', '.')) + '.)' : ' (nincs tárolási kategória)')).join(' · ') + '</p></div>' : '');
     }
     $('#tMonth').addEventListener('input', renderTar);
     $('#tarLists').addEventListener('click', e => {
@@ -1635,7 +1652,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     ['#rmD', '#rmW', '#rmM', '#rMonth', '#rYear'].forEach(x => $(x).addEventListener('input', renderRev));
     /* storage records */
     const stKind = () => radio('stk');
-    function stCalc() { const cat = $('#sCat').value, k = stKind(), days = Math.max(1, +$('#sDays').value || 1), ne = cat ? (k === 'day' ? pkEur('stDay', 'all') * days : pkEur('stMonth', cat)) : 0; return { ne: r2(ne), ge: r2(ne * VAT), days }; }
+    function stCalc() { const sa = acBy($('#sReg').value), cat = $('#sCat').value, k = stKind(), days = Math.max(1, +$('#sDays').value || 1), ne = sa && sa.noFee ? 0 : cat ? (k === 'day' ? pkEur('stDay', 'all') * days : pkEur('stMonth', cat)) : 0; return { ne: r2(ne), ge: r2(ne * VAT), days }; }
     function stEnd() {
         const st = $('#sStart').value;
         if (!st)
