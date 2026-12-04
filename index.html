@@ -699,8 +699,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function renderHangars() {
         if (hgEdit && document.activeElement && document.activeElement.closest && document.activeElement.closest('.hcard.editing'))
             return;
-        const groups = hgSorted().map(h => ({ h, ac: S.aircraft.filter(a => a.hangar === h.id) }));
-        const loose = S.aircraft.filter(a => a.local && !S.hangars.some(h => h.id === a.hangar));
+        const byReg = (x, y) => x.id.localeCompare(y.id, 'en', { numeric: true, sensitivity: 'base' });
+        const groups = hgSorted().map(h => ({ h, ac: S.aircraft.filter(a => a.hangar === h.id).sort(byReg) }));
+        const loose = S.aircraft.filter(a => a.local && !S.hangars.some(h => h.id === a.hangar)).sort(byReg);
         if (!S.hangars.length && !loose.length) {
             $('#hgList').innerHTML = '<div class="empty" style="grid-column:1/-1">Még nincs hangár. Adja hozzá a hangárokat a férőhelyükkel, majd a Repülőgépek fülön rendelje hozzájuk a gépeket.</div>';
             return;
