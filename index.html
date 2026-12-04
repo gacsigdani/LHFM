@@ -1664,7 +1664,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         return x ? x[1] : k;
     };
     const isOwner = () => myRole === 'owner';
-    const fAllowed = k => isOwner() || k === 'beszerzes' || FDEC.some(y => y[0] === k);
+    const fAllowed = k => isOwner() || k === 'beszerzes' || k === 'ertekesites';
     const fName = f => { const x = FUELS.find(y => y[0] === f); return x ? x[1] : f; };
     const lit = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const cnt = n => n == null ? '–' : Math.round(+n || 0).toLocaleString('hu-HU');
@@ -1718,7 +1718,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         return res;
     }
     function fuStockNow(f) { const d = fuelDay(addDays(dayKey(Date.now()), 1)); return d[f].open; }
-    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása</option></optgroup>' : '') + '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>'; $('#fuKind').value = cur && fAllowed(cur) ? cur : 'ertekesites'; }
+    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása</option></optgroup>' : '') + '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>'; $('#fuKind').value = cur && fAllowed(cur) ? cur : 'ertekesites'; }
     function updFu() {
         const k = $('#fuKind').value, f = radio('fu'), q = +$('#fuQty').value || 0, inc = fIsInc(k);
         $('#fuInW').hidden = !inc;
