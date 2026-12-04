@@ -431,7 +431,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const dt = k => k.replace(/-/g, '.') + '.';
     const periodTxt = p => p.kind === 'day' ? dt(p.period) : dt(pkStart(p)) + ' – ' + dt(pkEnd(p));
     let db = null, canWrite = true;
-    function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2200); }
+    function toast(t, ms) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), ms || 2200); }
     /* storage: Supabase */
     let sb = null, me = null, isAdmin = false, started = false, myRole = 'editor', canEdit = true;
     const ROLES = { owner: 'Tulajdonos', admin: 'Admin', editor: 'Szerkesztő', viewer: 'Megtekintő' };
@@ -912,20 +912,35 @@ td.n,th.n{text-align:right;white-space:nowrap}
     let pdfLib = null;
     function loadScript(u) { return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
     function getPdf() {
-        if (!pdfLib)
-            pdfLib = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')).then(() => window.pdfMake).catch(e => { pdfLib = null; throw e; });
+        if (!pdfLib) {
+            const srcs = [['https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'], ['https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js', 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js']];
+            const tryAt = i => i >= srcs.length ? Promise.reject(new Error('a PDF-könyvtár nem tölthető le')) : loadScript(srcs[i][0]).then(() => loadScript(srcs[i][1])).then(() => { if (!window.pdfMake || !window.pdfMake.createPdf)
+                throw new Error('hiányos PDF-könyvtár'); return window.pdfMake; }).catch(() => tryAt(i + 1));
+            pdfLib = tryAt(0).catch(e => { pdfLib = null; throw e; });
+        }
         return pdfLib;
     }
     const PDFC = [{ k: 'nr', l: 'Sorszám (#)', w: 18 }, { k: 'reg', l: 'Lajstromjel', w: 70 }, { k: 'type', l: 'Típus', w: 50 }, { k: 'origin', l: 'Honnan', w: 52 }, { k: 'land', l: 'Leszállás ideje', w: 46 }, { k: 'dep', l: 'Indulás ideje', w: 50 }, { k: 'dest', l: 'Hova', w: 62 }, { k: 'fstg', l: 'Full Stop / T&G', w: 48 }, { k: 'pob', l: 'Személy', w: 36 }, { k: 'cash', l: 'Készpénz', w: 56 }, { k: 'card', l: 'Kártya', w: 56 }, { k: 'remarks', l: 'Megjegyzés', w: '*' }];
-    function pdfSel() { let o = null; try {
-        o = JSON.parse(localStorage.getItem('pdfCols') || 'null');
+    function pdfSel() {
+        let o = null;
+        try {
+            o = JSON.parse(localStorage.getItem('pdfCols') || 'null');
+        }
+        catch (e) { }
+        const r = {};
+        PDFC.forEach(c => { r[c.k] = o && typeof o[c.k] === 'boolean' ? o[c.k] : true; });
+        return r;
     }
-    catch (e) { } const r = {}; PDFC.forEach(c => { r[c.k] = o && typeof o[c.k] === 'boolean' ? o[c.k] : true; }); return r; }
     function drawPdfCols() { const sel = pdfSel(); $('#pdfCols').innerHTML = PDFC.map(c => '<label class="chk"><input type="checkbox" data-pc="' + c.k + '"' + (sel[c.k] ? ' checked' : '') + '> ' + esc(c.l) + '</label>').join(''); }
-    function readPdfCols() { const o = {}; document.querySelectorAll('[data-pc]').forEach(x => { o[x.dataset.pc] = x.checked; }); try {
-        localStorage.setItem('pdfCols', JSON.stringify(o));
+    function readPdfCols() {
+        const o = {};
+        document.querySelectorAll('[data-pc]').forEach(x => { o[x.dataset.pc] = x.checked; });
+        try {
+            localStorage.setItem('pdfCols', JSON.stringify(o));
+        }
+        catch (e) { }
+        return o;
     }
-    catch (e) { } return o; }
     $('#pdfAll').addEventListener('click', () => { document.querySelectorAll('[data-pc]').forEach(x => { x.checked = true; }); });
     $('#pdfCancel').addEventListener('click', () => { $('#pdfPanel').hidden = true; });
     function buildDoc(day) {
@@ -961,10 +976,34 @@ td.n,th.n{text-align:right;white-space:nowrap}
                             layout: { hLineColor: () => '#e8412c', vLineColor: () => '#e8412c', hLineWidth: () => 1.5, vLineWidth: () => 1.5, paddingTop: () => 6, paddingBottom: () => 6 } } : { width: 0, text: '' }] }
             ] };
     }
-    $('#pdfBtn').addEventListener('click', () => { const p = $('#pdfPanel'); if (!p.hidden) {
-        p.hidden = true;
-        return;
-    } drawPdfCols(); $('#pdfDayTxt').textContent = 'Nap: ' + ($('#fDay').value || dayKey(Date.now())).replace(/-/g, '.') + '.'; p.hidden = false; });
+    $('#pdfBtn').addEventListener('click', () => {
+        const p = $('#pdfPanel');
+        if (!p.hidden) {
+            p.hidden = true;
+            return;
+        }
+        drawPdfCols();
+        $('#pdfDayTxt').textContent = 'Nap: ' + ($('#fDay').value || dayKey(Date.now())).replace(/-/g, '.') + '.';
+        p.hidden = false;
+    });
+    function printDoc(doc, day) {
+        const tx = c => typeof c === 'string' ? c : (c && c.text != null ? (Array.isArray(c.text) ? c.text.map(tx).join('') : String(c.text)) : '');
+        const e2 = v => esc(v).replace(/\n/g, '<br>');
+        const tb = doc.content[2].table.body, cfg = S.cfg;
+        const tot = doc.content[3] && doc.content[3].columns && doc.content[3].columns[1] && doc.content[3].columns[1].table ? doc.content[3].columns[1].table.body : null;
+        const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Forgalmi lista ' + esc(day) + '</title><style>@page{size:A4 landscape;margin:10mm}body{font:11px Arial,sans-serif;margin:0}h1{font-size:18px;margin:0 0 6px}.top{display:flex;justify-content:space-between;align-items:baseline}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3px 5px;height:16px}th{background:#f1f1f1}.tot{margin:12px 0 0 auto;width:320px;border:2px solid #e8412c}.tot td{border:1px solid #e8412c;text-align:right;font-weight:bold}</style></head><body><div class="top"><h1>Date: ' + esc(day.replace(/-/g, '.')) + '.</h1><div>' + esc((cfg.name || '') + ' (' + (cfg.icao || '') + ') – Traffic list') + '</div></div><table><thead><tr>' + tb[0].map(c => '<th>' + e2(tx(c)) + '</th>').join('') + '</tr></thead><tbody>' + tb.slice(1).map(r => '<tr>' + r.map(c => '<td>' + e2(tx(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' + (tot ? '<table class="tot">' + tot.map(r => '<tr>' + r.map(c => '<td>' + e2(tx(c)) + '</td>').join('') + '</tr>').join('') + '</table>' : '') + '</body></html>';
+        const fr = document.createElement('iframe');
+        fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+        document.body.appendChild(fr);
+        fr.contentDocument.open();
+        fr.contentDocument.write(html);
+        fr.contentDocument.close();
+        setTimeout(() => { try {
+            fr.contentWindow.focus();
+            fr.contentWindow.print();
+        }
+        catch (e) { } setTimeout(() => fr.remove(), 60000); }, 300);
+    }
     $('#pdfMake').addEventListener('click', async () => {
         const o = readPdfCols();
         if (!Object.keys(o).some(k => o[k])) {
@@ -974,30 +1013,44 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const day = $('#fDay').value || dayKey(Date.now()), btn = $('#pdfMake');
         btn.disabled = true;
         btn.textContent = 'PDF készül…';
+        const name = 'forgalmi-lista-' + day + '.pdf';
+        let doc = null, err = null;
         try {
-            const pm = await getPdf();
-            const blob = await new Promise(ok => pm.createPdf(buildDoc(day)).getBlob(ok));
-            const name = 'forgalmi-lista-' + day + '.pdf';
-            const dl = null;
-            if (dl) {
-                try {
-                    await dl.save({ filename: name, data: blob });
-                    toast('PDF elmentve');
+            doc = buildDoc(day);
+        }
+        catch (e) {
+            err = e;
+        }
+        if (doc) {
+            try {
+                const pm = await getPdf();
+                const blob = await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('időtúllépés')), 30000); try {
+                    pm.createPdf(doc).getBlob(b => { clearTimeout(t); ok(b); });
                 }
                 catch (e) {
-                    toast(e && e.code === 'declined' ? 'Mentés megszakítva' : 'A PDF mentése itt nem érhető el');
-                }
-            }
-            else {
+                    clearTimeout(t);
+                    no(e);
+                } });
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = name;
+                document.body.appendChild(a);
                 a.click();
+                a.remove();
                 toast('PDF letöltve');
             }
+            catch (e) {
+                err = e;
+            }
         }
-        catch (e) {
-            toast('A PDF-készítő nem töltődött be – próbálja újra');
+        if (err) {
+            console.error('PDF hiba:', err);
+            if (doc) {
+                printDoc(doc, day);
+                toast('A PDF-készítő nem érhető el (' + (err && err.message || err) + ') – nyomtatási nézet nyílt: válassza a „Mentés PDF-ként” lehetőséget', 9000);
+            }
+            else
+                toast('PDF-hiba: ' + (err && err.message || err), 9000);
         }
         btn.disabled = false;
         btn.textContent = 'PDF készítése';
