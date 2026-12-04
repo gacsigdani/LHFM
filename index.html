@@ -969,8 +969,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (!d && m.pay)
             return '<button type="button" class="paylink" data-payopen="' + esc(m.id) + '">' + (m.pay === 'cash' ? 'Készpénz' : 'Kártya') + ' · ' + (m.cur === 'HUF' ? 'Ft' : '€') + ' ✎</button>';
         const dd = d || { pay: '', cur: '' };
-        const b = (k, v, l) => '<button type="button" class="pb' + (dd[k] === v ? ' on' : '') + '" data-pset="' + esc(m.id) + '" data-k="' + k + '" data-v="' + v + '"' + (k === 'cur' && v === 'EUR' && dd.pay === 'card' ? ' disabled title="Kártyával csak forintban lehet fizetni"' : '') + '>' + l + '</button>';
-        return '<div class="paypick">' + b('pay', 'cash', 'Készpénz') + b('pay', 'card', 'Kártya') + '<span></span>' + b('cur', 'EUR', '€') + b('cur', 'HUF', 'Ft') + '</div><span class="muted" style="font-size:12px;display:block;white-space:nowrap;margin-top:2px">' + (!dd.pay && !dd.cur ? 'válasszon módot és pénznemet' : !dd.pay ? (dd.cur === 'EUR' ? 'euróban csak készpénzzel' : 'válasszon módot (készpénz/kártya)') : 'válasszon pénznemet (€/Ft)') + '</span>' + (d ? '<button type="button" class="paylink" data-paycancel="' + esc(m.id) + '">Mégse</button>' : '');
+        const b = (k, v, l) => '<button type="button" class="pb' + (dd[k] === v ? ' on' : '') + '" data-pset="' + esc(m.id) + '" data-k="' + k + '" data-v="' + v + '"' + '>' + l + '</button>';
+        return '<div class="paypick">' + b('pay', 'cash', 'Készpénz') + b('pay', 'card', 'Kártya') + '<span></span>' + (dd.pay === 'card' ? '' : b('cur', 'EUR', '€')) + b('cur', 'HUF', 'Ft') + '</div><span class="muted" style="font-size:12px;display:block;white-space:nowrap;margin-top:2px">' + (!dd.pay && !dd.cur ? 'válasszon módot és pénznemet' : !dd.pay ? (dd.cur === 'EUR' ? 'euróban csak készpénzzel' : 'válasszon módot (készpénz/kártya)') : (dd.pay === 'card' ? 'kártyával csak forintban – nyomja meg: Ft' : 'válasszon pénznemet (€/Ft)')) + '</span>' + (d ? '<button type="button" class="paylink" data-paycancel="' + esc(m.id) + '">Mégse</button>' : '');
     }
     $('#movList').addEventListener('click', e => {
         const po = e.target.closest('[data-payopen]');
@@ -993,8 +993,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return;
         const d = payDraft[id] || (payDraft[id] = { pay: '', cur: '' });
         d[ps.dataset.k] = ps.dataset.v;
-        if (d.pay === 'card')
-            d.cur = 'HUF';
+        if (d.pay === 'card' && d.cur === 'EUR')
+            d.cur = '';
         if (d.pay && d.cur) {
             delete payDraft[id];
             const { id: _ } = m, o = __rest(m, ["id"]);
