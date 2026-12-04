@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reptéri adminisztráció</title>
-<script>window.addEventListener('error',function(e){var m=document.getElementById('mode');if(m)m.textContent='Hiba az oldal betöltésekor: '+(e.message||'ismeretlen hiba')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':'')+' – frissítse a böngészőt, vagy jelezze a hibát.'});window.addEventListener('unhandledrejection',function(e){var m=document.getElementById('mode');if(m&&/betöltése/.test(m.textContent))m.textContent='Hiba: '+((e.reason&&e.reason.message)||e.reason)});</script>
+<script>window.addEventListener('error', function (e) { var m = document.getElementById('mode'); if (m)
+    m.textContent = 'Hiba az oldal betöltésekor: ' + (e.message || 'ismeretlen hiba') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '') + ' – frissítse a böngészőt, vagy jelezze a hibát.'; });
+window.addEventListener('unhandledrejection', function (e) { var m = document.getElementById('mode'); if (m && /betöltése/.test(m.textContent))
+    m.textContent = 'Hiba: ' + ((e.reason && e.reason.message) || e.reason); });
+</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,12 +32,15 @@ h2{font-size:28px;line-height:1.05;margin:0 0 14px}h3{font-size:20px;margin:0 0 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(() => { var _a; for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
-    let i = 0, p = c;
-    while (p = p.previousElementSibling)
-        i += p.colSpan;
-    c.dataset.l = ((_a = c.closest('table').rows[0].cells[i]) === null || _a === void 0 ? void 0 : _a.textContent) || '';
-} }).observe(document, { childList: true, subtree: true });
+<script>new MutationObserver(() => {
+    var _a;
+    for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+        let i = 0, p = c;
+        while (p = p.previousElementSibling)
+            i += p.colSpan;
+        c.dataset.l = ((_a = c.closest('table').rows[0].cells[i]) === null || _a === void 0 ? void 0 : _a.textContent) || '';
+    }
+}).observe(document, { childList: true, subtree: true });
 </script>
 </head>
 <body>
@@ -109,6 +116,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .chart{display:flex;align-items:stretch;gap:3px;height:220px;padding-top:8px}.chart .col{flex:1 1 0;display:flex;flex-direction:column;min-width:10px}.chart .stack{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line)}.chart .stack i{display:block;width:100%}.chart span{font-size:11px;color:var(--mute);text-align:center;padding-top:3px;white-space:nowrap}.s1,.lg1{background:var(--y)}.s2,.lg2{background:#e08a00}.s3,.lg3{background:light-dark(#1d4f6e,#6fb3d9)}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}.totrow td{font-weight:700;border-top:2px solid var(--ink)}
 .profile{margin-bottom:18px;border-top:8px solid var(--y)}.phead{display:flex;justify-content:space-between;gap:12px;align-items:start}.yearnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}.yearnav b{font-family:'Barlow Condensed';font-size:22px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mcell{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.mcell b{font-family:'Barlow Condensed';font-size:20px;text-transform:capitalize}.mcell small{color:var(--mute);font-size:12px}.mcell.ok{border-left-color:var(--ok)}.mcell.due{border-left-color:var(--red)}.mcell.fut{opacity:.6}.olist{margin:0;padding-left:18px}
+.hcard.editing{border-top-color:var(--k)}.hcard.editing label:first-child{margin-top:0}
+body.viewer [data-edithg]{display:none!important}
 .tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #login{position:fixed;inset:0;z-index:100;background:var(--k);display:grid;place-items:center;padding:20px}#login .lbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:8px;padding:24px;border-top:8px solid var(--y)}#login .signrow{margin-bottom:12px}
 .tag.unpaid{background:var(--red);color:#fff;margin-top:4px}
@@ -353,8 +362,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
+    for (var p in s)
+        if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+            t[p] = s[p];
     if (s != null && typeof Object.getOwnPropertySymbols === "function")
         for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
             if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
@@ -388,9 +398,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const PKMAP = { day: { ul: 'ul', movit: 'ul', sarkany: 'ul', k600: 'k600', k2000p: 'd1200p', s800: 'k600', s1200: 'd1200', s1600: 'd1200p', s1600p: 'd1200p' }, month: { ul: 'ul', movit: 'ul', sarkany: 'ul', k600: 'k600', k1200: 'm800p', k2000: 'm800p', k2000p: 'm800p', s800: 'k600', s1200: 'm800p', s1600: 'm800p', s1600p: 'm800p' } };
     const STD = [['all', 'Minden gép (napi díj)']], STC = [['ul', 'UL / MoVit / Gyrocopter'], ['s800', '0–800 kg'], ['s1200', '800–1200 kg'], ['s1600', '1200–1600 kg'], ['s1600p', '1600 kg-nál nehezebb']];
     const VAT = 1.27;
-    function stFeeCell(a) { if (!a.local)
-        return ''; if (!STC.some(c => c[0] === a.cat))
-        return '<span class="muted">válasszon tárolási kategóriát</span>'; const e = pkEur('stMonth', a.cat); return eu0(e) + ' + ÁFA<br><span class="muted">' + ft(huf(e)) + ' nettó · ' + ft(huf(e * VAT)) + ' bruttó</span>'; }
+    function stFeeCell(a) {
+        if (!a.local)
+            return '';
+        if (!STC.some(c => c[0] === a.cat))
+            return '<span class="muted">válasszon tárolási kategóriát</span>';
+        const e = pkEur('stMonth', a.cat);
+        return eu0(e) + ' + ÁFA<br><span class="muted">' + ft(huf(e)) + ' nettó · ' + ft(huf(e * VAT)) + ' bruttó</span>';
+    }
     function drawStView() { const row = (n, e) => '<tr><td>' + n + '</td><td class="n">' + eu0(e) + '</td><td class="n">' + ft(huf(e)) + '</td><td class="n">' + eu(r2(e * VAT)) + '</td><td class="n">' + ft(huf(e * VAT)) + '</td></tr>'; $('#stView').innerHTML = '<div class="scroll"><table><thead><tr><th>Kategória</th><th class="n">Nettó €</th><th class="n">Nettó Ft</th><th class="n">Bruttó €</th><th class="n">Bruttó Ft</th></tr></thead><tbody><tr><th colspan="5" style="padding-top:12px">Napi tárolás</th></tr>' + row('Minden gép', pkEur('stDay', 'all')) + '<tr><th colspan="5" style="padding-top:12px">Havi tárolás</th></tr>' + STC.map(c => row(c[1], pkEur('stMonth', c[0]))).join('') + '</tbody></table></div><p class="note">A tárolási díjak nettó árak, a 27% ÁFÁ-t nem tartalmazzák. A bruttó oszlop 27% ÁFÁ-val számolva.</p>'; }
     const pkCatName = (kind, cat) => (PKC[kind].find(c => c[0] === cat) || [, catName(cat)])[1];
     const pkEur = (k, cat) => { const v = (S.cfg[k + 'Eur'] || {})[cat]; return +(v !== null && v !== void 0 ? v : DEF[k + 'Eur'][cat]) || 0; };
@@ -409,35 +424,61 @@ td.n,th.n{text-align:right;white-space:nowrap}
     let sb = null, me = null, isAdmin = false, started = false, myRole = 'editor', canEdit = true;
     const ROLES = { owner: 'Tulajdonos', admin: 'Admin', editor: 'Szerkesztő', viewer: 'Megtekintő' };
     const COLS = ['aircraft', 'hangars', 'movements', 'packages', 'storage'];
-    function applyRec(r) { if (!r)
-        return; if (r.collection === 'config') {
-        if (r.id === 'settings')
-            S.cfg = Object.assign(Object.assign({}, DEF), (r.data || {}));
-        return;
-    } if (!COLS.includes(r.collection))
-        return; const arr = S[r.collection], i = arr.findIndex(x => x.id === r.id), o = Object.assign(Object.assign({}, (r.data || {})), { id: r.id }); if (i >= 0)
-        arr[i] = o;
-    else
-        arr.push(o); }
-    function dropRec(col, id) { if (S[col])
-        S[col] = S[col].filter(x => x.id !== id); }
+    function applyRec(r) {
+        if (!r)
+            return;
+        if (r.collection === 'config') {
+            if (r.id === 'settings')
+                S.cfg = Object.assign(Object.assign({}, DEF), (r.data || {}));
+            return;
+        }
+        if (!COLS.includes(r.collection))
+            return;
+        const arr = S[r.collection], i = arr.findIndex(x => x.id === r.id), o = Object.assign(Object.assign({}, (r.data || {})), { id: r.id });
+        if (i >= 0)
+            arr[i] = o;
+        else
+            arr.push(o);
+    }
+    function dropRec(col, id) {
+        if (S[col])
+            S[col] = S[col].filter(x => x.id !== id);
+    }
     let rrT = null;
     function rerender() { clearTimeout(rrT); rrT = setTimeout(render, 40); }
-    async function save(col, id, obj) { if (!canEdit) {
-        toast('Csak megtekintési joga van');
-        return;
-    } applyRec({ collection: col, id, data: obj }); render(); const { error } = await sb.from('records').upsert({ collection: col, id, data: obj }); if (error)
-        fail(error); }
-    async function del(col, id) { if (!canEdit) {
-        toast('Csak megtekintési joga van');
-        return;
-    } dropRec(col, id); render(); const { error } = await sb.from('records').delete().eq('collection', col).eq('id', id); if (error)
-        fail(error); }
-    async function saveCfg(c) { if (!isAdmin) {
-        toast('A díjakat csak adminisztrátor módosíthatja');
-        return;
-    } S.cfg = Object.assign(Object.assign({}, DEF), c); render(); const { error } = await sb.from('records').upsert({ collection: 'config', id: 'settings', data: c }); if (error)
-        fail(error); }
+    async function save(col, id, obj) {
+        if (!canEdit) {
+            toast('Csak megtekintési joga van');
+            return;
+        }
+        applyRec({ collection: col, id, data: obj });
+        render();
+        const { error } = await sb.from('records').upsert({ collection: col, id, data: obj });
+        if (error)
+            fail(error);
+    }
+    async function del(col, id) {
+        if (!canEdit) {
+            toast('Csak megtekintési joga van');
+            return;
+        }
+        dropRec(col, id);
+        render();
+        const { error } = await sb.from('records').delete().eq('collection', col).eq('id', id);
+        if (error)
+            fail(error);
+    }
+    async function saveCfg(c) {
+        if (!isAdmin) {
+            toast('A díjakat csak adminisztrátor módosíthatja');
+            return;
+        }
+        S.cfg = Object.assign(Object.assign({}, DEF), c);
+        render();
+        const { error } = await sb.from('records').upsert({ collection: 'config', id: 'settings', data: c });
+        if (error)
+            fail(error);
+    }
     function fail(e) { console.error(e); toast(e && (e.code === '42501' || /row-level security|permission/i.test(e.message || '')) ? 'Nincs jogosultsága ehhez a művelethez' : 'Mentés nem sikerült – ellenőrizze az internetkapcsolatot'); loadAll(); }
     /* fees */
     function fee(cat, local, n) {
@@ -457,23 +498,45 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const grossTxt = () => '';
     /* derived */
     const acBy = reg => S.aircraft.find(a => a.id === normReg(reg));
-    function lastMov(reg) { let m = null; for (const x of S.movements)
-        if (x.reg === reg && (!m || x.ts > m.ts))
-            m = x; return m; }
-    const lastRec = reg => { let t = 0; for (const x of S.movements)
-        if (x.reg === reg)
-            t = Math.max(t, x.created || x.ts || 0); return t; };
+    function lastMov(reg) {
+        let m = null;
+        for (const x of S.movements)
+            if (x.reg === reg && (!m || x.ts > m.ts))
+                m = x;
+        return m;
+    }
+    const lastRec = reg => {
+        let t = 0;
+        for (const x of S.movements)
+            if (x.reg === reg)
+                t = Math.max(t, x.created || x.ts || 0);
+        return t;
+    };
     const manual = a => !!a.ovr && a.ovr.ts > lastRec(a.id);
-    function onField(a) { const m = nm(lastMov(a.id)); if (manual(a))
-        return !!a.ovr.on; return m ? (!!m.land && !m.dep) : !!a.local; }
-    function toggleOn(id) { const a = acBy(id); if (!a)
-        return; const on = !onField(a), { id: _ } = a, o = __rest(a, ["id"]); save('aircraft', id, Object.assign(Object.assign({}, o), { ovr: { on, ts: Date.now() } })); toast(id + (on ? ' – bent (kézzel jelölve)' : ' – távol (kézzel jelölve)')); }
+    function onField(a) {
+        const m = nm(lastMov(a.id));
+        if (manual(a))
+            return !!a.ovr.on;
+        return m ? (!!m.land && !m.dep) : !!a.local;
+    }
+    function toggleOn(id) {
+        const a = acBy(id);
+        if (!a)
+            return;
+        const on = !onField(a), { id: _ } = a, o = __rest(a, ["id"]);
+        save('aircraft', id, Object.assign(Object.assign({}, o), { ovr: { on, ts: Date.now() } }));
+        toast(id + (on ? ' – bent (kézzel jelölve)' : ' – távol (kézzel jelölve)'));
+    }
     const stBtn = a => { const on = onField(a), man = manual(a); return '<button type="button" class="stbtn ' + (on ? 'st-on' : 'st-off') + '" data-toggleon="' + esc(a.id) + '" title="Kattintson a módosításhoz">' + (on ? 'bent' : 'távol') + (man ? ' ✎' : '') + '</button>'; };
     const hangarName = id => (S.hangars.find(h => h.id === id) || {}).name || 'Kültéri / nincs hangár';
     /* views */
     const views = ['mozgasok', 'gepek', 'hangarok', 'csomagok', 'tarolas', 'bevetelek', 'dijak'];
-    function route() { const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'mozgasok'; for (const x of views)
-        $('#v-' + x).classList.toggle('on', x === v); document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.getAttribute('href') === '#' + v ? 'page' : 'false')); }
+    function route() {
+        const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'mozgasok';
+        for (const x of views)
+            $('#v-' + x).classList.toggle('on', x === v);
+        document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.getAttribute('href') === '#' + v ? 'page' : 'false'));
+    }
     addEventListener('hashchange', route);
     function render() {
         const c = S.cfg;
@@ -502,21 +565,32 @@ td.n,th.n{text-align:right;white-space:nowrap}
         renderProfile();
         renderTar();
     }
-    function nm(m) { if (!m)
-        return m; if ('land' in m || 'dep' in m)
-        return Object.assign(Object.assign({}, m), { date: m.date || dayKey(m.ts) }); const arr = m.dir === 'ARR'; return Object.assign(Object.assign({}, m), { date: dayKey(m.ts), land: arr ? hm(m.ts) : '', dep: arr ? '' : hm(m.ts), origin: arr ? m.route || '' : '', dest: arr ? '' : m.route || '', pay: m.pay || '', cur: m.cur || '' }); }
+    function nm(m) {
+        if (!m)
+            return m;
+        if ('land' in m || 'dep' in m)
+            return Object.assign(Object.assign({}, m), { date: m.date || dayKey(m.ts) });
+        const arr = m.dir === 'ARR';
+        return Object.assign(Object.assign({}, m), { date: dayKey(m.ts), land: arr ? hm(m.ts) : '', dep: arr ? '' : hm(m.ts), origin: arr ? m.route || '' : '', dest: arr ? '' : m.route || '', pay: m.pay || '', cur: m.cur || '' });
+    }
     const paidAmt = m => m.cur === 'EUR' ? +m.feeEur || 0 : +m.fee || 0;
     const amt = m => m.cur === 'EUR' ? eu(m.feeEur) : ft(m.fee);
     let rowEdit = null;
-    function saveDep(id) { const inp = document.querySelector('[data-deptime="' + CSS.escape(id) + '"]'), v = inp && inp.value; if (!v) {
-        toast('Írja be az indulás idejét');
-        inp && inp.focus();
-        return;
-    } inp.blur(); const m = S.movements.find(x => x.id === id); if (m) {
-        const { id: _ } = m, o = __rest(m, ["id"]);
-        save('movements', id, Object.assign(Object.assign({}, o), { dep: v, created: Date.now() }));
-        toast(m.reg + ' indulás: ' + v);
-    } }
+    function saveDep(id) {
+        const inp = document.querySelector('[data-deptime="' + CSS.escape(id) + '"]'), v = inp && inp.value;
+        if (!v) {
+            toast('Írja be az indulás idejét');
+            inp && inp.focus();
+            return;
+        }
+        inp.blur();
+        const m = S.movements.find(x => x.id === id);
+        if (m) {
+            const { id: _ } = m, o = __rest(m, ["id"]);
+            save('movements', id, Object.assign(Object.assign({}, o), { dep: v, created: Date.now() }));
+            toast(m.reg + ' indulás: ' + v);
+        }
+    }
     function editRow(m, i) {
         var _a, _b;
         const I = (f, v, w, t, x) => '<input data-f="' + f + '" value="' + esc(v !== null && v !== void 0 ? v : '') + '" style="width:' + w + 'px"' + (t ? ' type="' + t + '"' : '') + (x || '') + ' aria-label="' + f + '">';
@@ -530,8 +604,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const r = fee(rv('cat'), a && a.local, 1), e = !w || pk || r.free ? 0 : r2(r.eur * w);
         return { e, pk, note: pk ? PK[pk.kind] : a && a.local && w ? 'helyi gép' : !w ? 'nincs leszállás' : '' };
     }
-    function rowFeeShow() { const tr = document.querySelector('tr.editing'); if (!tr)
-        return; const au = rowAuto(); tr.querySelector('[data-feeeur]').textContent = eu(au.e); tr.querySelector('[data-feeft]').textContent = ft(huf(au.e)); tr.querySelector('[data-feenote]').textContent = au.note; }
+    function rowFeeShow() {
+        const tr = document.querySelector('tr.editing');
+        if (!tr)
+            return;
+        const au = rowAuto();
+        tr.querySelector('[data-feeeur]').textContent = eu(au.e);
+        tr.querySelector('[data-feeft]').textContent = ft(huf(au.e));
+        tr.querySelector('[data-feenote]').textContent = au.note;
+    }
     async function saveRow() {
         const id = rowEdit, old = S.movements.find(x => x.id === id);
         if (!old)
@@ -555,21 +636,31 @@ td.n,th.n{text-align:right;white-space:nowrap}
         renderMov();
         toast('Mozgás mentve: ' + reg);
     }
-    $('#movList').addEventListener('input', e => { const f = e.target.dataset.f; if (!f || !e.target.closest('tr.editing'))
-        return; if (f === 'pay' && e.target.value)
-        $('tr.editing [data-f=paid]').checked = true; rowFeeShow(); });
-    $('#movList').addEventListener('keydown', e => { if (e.target.dataset.deptime && e.key === 'Enter') {
-        e.preventDefault();
-        saveDep(e.target.dataset.deptime);
-        return;
-    } if (!e.target.closest('tr.editing'))
-        return; if (e.key === 'Enter') {
-        e.preventDefault();
-        saveRow();
-    } if (e.key === 'Escape') {
-        rowEdit = null;
-        renderMov();
-    } });
+    $('#movList').addEventListener('input', e => {
+        const f = e.target.dataset.f;
+        if (!f || !e.target.closest('tr.editing'))
+            return;
+        if (f === 'pay' && e.target.value)
+            $('tr.editing [data-f=paid]').checked = true;
+        rowFeeShow();
+    });
+    $('#movList').addEventListener('keydown', e => {
+        if (e.target.dataset.deptime && e.key === 'Enter') {
+            e.preventDefault();
+            saveDep(e.target.dataset.deptime);
+            return;
+        }
+        if (!e.target.closest('tr.editing'))
+            return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            saveRow();
+        }
+        if (e.key === 'Escape') {
+            rowEdit = null;
+            renderMov();
+        }
+    });
     function renderMov() {
         const day = $('#fDay').value, q = normReg($('#fReg').value);
         const list = S.movements.map(nm).filter(m => (!day || m.date === day) && (!q || m.reg.includes(q))).sort((a, b) => a.ts - b.ts);
@@ -603,7 +694,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#acList').innerHTML = '<div class="scroll"><table class="stack"><thead><tr><th>Lajstrom</th><th>Típus</th><th>MTOW</th><th>Hangár</th><th>Üzembentartó</th><th>Állapot</th><th class="n">Tárolási díj (havi)</th><th class="n">Leszállási díj</th><th></th></tr></thead><tbody>' +
             list.map(a => { const on = onField(a); return '<tr><td class="reg">' + esc(a.id) + (a.local ? '' : ' <span class="tag dep">vendég</span>') + ((p => p ? ' <span class="tag arr">' + PK[p.kind].split(' ')[0].toLowerCase() + ' csomag</span>' : '')(pkFor(a.id, Date.now()))) + '</td><td>' + esc(a.type) + '</td><td>' + esc(catName(a.cat)) + '</td><td>' + esc(hangarName(a.hangar)) + '</td><td>' + esc(a.owner) + '</td><td>' + stBtn(a) + '</td><td class="n">' + stFeeCell(a) + '</td><td class="n">' + (a.local ? 'díjmentes' : (r => ft(r.net) + '<br><span class="muted">' + eu(r.eur) + '</span>')(fee(a.cat, false, 1))) + '</td><td style="white-space:nowrap"><button class="sm" type="button" data-editac="' + esc(a.id) + '">Szerk.</button>' + (a.local ? ' <button class="sm" type="button" data-prof="' + esc(a.id) + '">Profil</button>' : '') + ' <button class="sm del" type="button" data-delac="' + esc(a.id) + '">Törlés</button></td></tr>'; }).join('') + '</tbody></table></div>';
     }
+    let hgEdit = null;
     function renderHangars() {
+        if (hgEdit && document.activeElement && document.activeElement.closest && document.activeElement.closest('.hcard.editing'))
+            return;
         const groups = S.hangars.map(h => ({ h, ac: S.aircraft.filter(a => a.hangar === h.id) }));
         const loose = S.aircraft.filter(a => a.local && !S.hangars.some(h => h.id === a.hangar));
         if (!S.hangars.length && !loose.length) {
@@ -611,7 +705,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return;
         }
         const li = a => '<li><span><span class="reg">' + esc(a.id) + '</span> <span class="muted">' + esc(a.type) + ' · ' + esc(catName(a.cat)) + '</span></span>' + stBtn(a) + '</li>';
-        $('#hgList').innerHTML = groups.map(({ h, ac }) => { const p = h.cap ? Math.min(100, ac.length / h.cap * 100) : 0; return '<div class="hcard"><h3>' + esc(h.name) + '</h3><div class="muted">' + ac.length + ' / ' + esc(h.cap) + ' férőhely · ' + ac.filter(onField).length + ' gép bent</div><div class="meter' + (ac.length >= h.cap ? ' full' : '') + '"><i style="width:' + p + '%"></i></div><ul>' + (ac.map(li).join('') || '<li class="muted">Üres</li>') + '</ul><p style="margin:12px 0 0"><button class="sm del" type="button" data-delhg="' + esc(h.id) + '">Hangár törlése</button></p></div>'; }).join('') +
+        $('#hgList').innerHTML = groups.map(({ h, ac }) => { const p = h.cap ? Math.min(100, ac.length / h.cap * 100) : 0; if (h.id === hgEdit)
+            return '<div class="hcard editing"><label for="heName">Hangár neve</label><input id="heName" value="' + esc(h.name) + '"><label for="heCap">Férőhely (gép)</label><input id="heCap" type="number" min="1" value="' + esc(h.cap) + '">' + (ac.length > (+h.cap || 0) ? '' : '') + '<p class="muted" style="margin:8px 0 0">Jelenleg ' + ac.length + ' gép van ebben a hangárban.</p><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm pri" type="button" data-hgsave="' + esc(h.id) + '">Mentés</button><button class="sm" type="button" data-hgcancel="1">Mégse</button></p></div>'; return '<div class="hcard"><h3>' + esc(h.name) + '</h3><div class="muted">' + ac.length + ' / ' + esc(h.cap) + ' férőhely · ' + ac.filter(onField).length + ' gép bent</div><div class="meter' + (ac.length >= h.cap ? ' full' : '') + '"><i style="width:' + p + '%"></i></div><ul>' + (ac.map(li).join('') || '<li class="muted">Üres</li>') + '</ul><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm" type="button" data-edithg="' + esc(h.id) + '">Szerkesztés</button><button class="sm del" type="button" data-delhg="' + esc(h.id) + '">Hangár törlése</button></p></div>'; }).join('') +
             (loose.length ? '<div class="hcard" style="border-top-color:var(--k)"><h3>Kültéri / nincs hangár</h3><div class="muted">' + loose.length + ' helyi gép</div><ul style="margin-top:10px">' + loose.map(li).join('') + '</ul></div>' : '');
     }
     function renderCfg() {
@@ -636,8 +731,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         calc();
     }
     function drawTiers() { const f = S.cfg.fees || {}, fe = S.cfg.feesEur || {}; $('#tierEd').innerHTML = CATS.map(c => { var _a; return '<div class="row" style="align-items:center;margin-top:6px"><label for="tf-' + c[0] + '" style="margin:0">' + c[1] + '</label><div class="row"><input id="tf-' + c[0] + '" type="number" min="0" value="' + huf(fe[c[0]]) + '" readonly tabindex="-1" class="ro" data-tfee="' + c[0] + '" aria-label="' + c[1] + ' díj (Ft)"><input type="number" min="0" step="0.01" value="' + esc((_a = fe[c[0]]) !== null && _a !== void 0 ? _a : 0) + '" data-tfeee="' + c[0] + '" aria-label="' + c[1] + ' díj (euró)"></div></div>'; }).join(''); }
-    function edRows(sel, k, L) { L = L || PKC[k === 'pDay' ? 'day' : 'month']; const fe = {}; for (const c of L)
-        fe[c[0]] = pkEur(k, c[0]); $(sel).innerHTML = L.map(c => { var _a; return '<div class="row" style="align-items:center;margin-top:6px"><label for="' + k + '-' + c[0] + '" style="margin:0">' + c[1] + '</label><div class="row"><input id="' + k + '-' + c[0] + '" type="number" min="0" value="' + huf(fe[c[0]]) + '" readonly tabindex="-1" class="ro" data-pk="' + k + '" data-c="' + c[0] + '" aria-label="' + c[1] + ' Ft"><input type="number" min="0" step="0.01" value="' + esc((_a = fe[c[0]]) !== null && _a !== void 0 ? _a : 0) + '" data-pk="' + k + 'Eur" data-c="' + c[0] + '" aria-label="' + c[1] + ' euró"></div></div>'; }).join(''); }
+    function edRows(sel, k, L) {
+        L = L || PKC[k === 'pDay' ? 'day' : 'month'];
+        const fe = {};
+        for (const c of L)
+            fe[c[0]] = pkEur(k, c[0]);
+        $(sel).innerHTML = L.map(c => { var _a; return '<div class="row" style="align-items:center;margin-top:6px"><label for="' + k + '-' + c[0] + '" style="margin:0">' + c[1] + '</label><div class="row"><input id="' + k + '-' + c[0] + '" type="number" min="0" value="' + huf(fe[c[0]]) + '" readonly tabindex="-1" class="ro" data-pk="' + k + '" data-c="' + c[0] + '" aria-label="' + c[1] + ' Ft"><input type="number" min="0" step="0.01" value="' + esc((_a = fe[c[0]]) !== null && _a !== void 0 ? _a : 0) + '" data-pk="' + k + 'Eur" data-c="' + c[0] + '" aria-label="' + c[1] + ' euró"></div></div>'; }).join('');
+    }
     function readPk() { const o = { pDay: {}, pDayEur: {}, pMonth: {}, pMonthEur: {}, stDay: {}, stDayEur: {}, stMonth: {}, stMonthEur: {} }; document.querySelectorAll('[data-pk]').forEach(x => o[x.dataset.pk][x.dataset.c] = r2(+x.value || 0)); return o; }
     function drawPkView() { const sec = k => '<tr><th colspan="3" style="padding-top:14px">' + PK[k] + '</th></tr>' + PKC[k].map(c => { const r = pkPrice(k, c[0]); return '<tr><td>' + c[1] + '</td><td class="n">' + ft(r.h) + '</td><td class="n">' + eu0(r.e) + '</td></tr>'; }).join(''); $('#pkView').innerHTML = '<div class="scroll"><table><tbody>' + sec('day') + sec('month') + '</tbody></table></div>'; }
     function readTiers() { const o = {}; document.querySelectorAll('[data-tfee]').forEach(x => o[x.dataset.tfee] = +x.value || 0); return o; }
@@ -646,8 +746,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function calc() { const fs = Math.max(0, +$('#kFs').value || 0), tg = Math.max(0, +$('#kTg').value || 0), n = fs + tg, w = fs + tg / 2, u = fee($('#kMtow').value, $('#kLocal').checked, 1), h = Math.round(u.net * w), e = r2(u.eur * w); $('#kOut').textContent = u.free ? 'Díjmentes' : both(h, e); $('#kInfo').textContent = u.txt ? u.txt + (u.free ? '' : ' / Full Stop · Touch and Go: fél ár · ' + fs + ' Full Stop + ' + tg + ' Touch and Go' + (n ? grossTxt(h, e) : '')) : ''; const tip = $('#kTip'), cat = normCat($('#kMtow').value), cands = u.free || !n ? [] : (PKMAP.day[cat] ? [PKMAP.day[cat]] : cat === 'k1200' ? ['d1200', 'd1200p'] : []), hits = cands.filter(c => { const pe = pkEur('pDay', c); return pe > 0 && e >= pe; }); tip.hidden = !hits.length; tip.textContent = hits.length ? 'Napi csomag javasolt: ' + hits.map(c => { const r = pkPrice('day', c); return pkCatName('day', c) + ' – ' + both(r.h, r.e); }).join(' · ') + ' – ennyiért egész nap korlátlanul leszállhat.' : ''; }
     /* movement form */
     const radio = n => (document.querySelector('input[name=' + n + ']:checked') || {}).value || '';
-    const setRadio = (n, v) => { const r = document.querySelector('input[name=' + n + '][value="' + v + '"]'); if (r)
-        r.checked = true; };
+    const setRadio = (n, v) => {
+        const r = document.querySelector('input[name=' + n + '][value="' + v + '"]');
+        if (r)
+            r.checked = true;
+    };
     let editMov = null;
     function curFee() {
         const reg = normReg($('#mReg').value), a = acBy(reg), date = $('#mDate').value || dayKey(Date.now()), land = $('#mLand').value;
@@ -662,10 +765,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return r;
         return { net: Math.round(r.net * w), eur: r2(r.eur * w), txt: r.txt + ' / Full Stop · ' + fs + ' Full Stop + ' + tg + ' Touch and Go (fél ár)' };
     }
-    function fillFromReg() { const a = acBy($('#mReg').value); if (a) {
-        $('#mType').value = a.type || '';
-        $('#mMtow').value = normCat(a.cat);
-    } $('#saveAcWrap').hidden = !!a || !normReg($('#mReg').value); updFee(); }
+    function fillFromReg() {
+        const a = acBy($('#mReg').value);
+        if (a) {
+            $('#mType').value = a.type || '';
+            $('#mMtow').value = normCat(a.cat);
+        }
+        $('#saveAcWrap').hidden = !!a || !normReg($('#mReg').value);
+        updFee();
+    }
     function updFee() {
         const r = curFee();
         $('#feeNum').textContent = r.none ? 'Nincs díj' : r.free ? 'Díjmentes' : both(r.net, r.eur);
@@ -681,25 +789,33 @@ td.n,th.n{text-align:right;white-space:nowrap}
     $('#mReg').addEventListener('input', fillFromReg);
     ['#mMtow', '#mLand', '#mDate', '#mFs', '#mTg', '#mDep', '#pyN', '#pyC', '#pyK', '#cuE', '#cuH'].forEach(s => $(s).addEventListener('input', updFee));
     $('#movCancel').addEventListener('click', resetMov);
-    $('#mNoLand').addEventListener('input', () => { const no = $('#mNoLand').checked, l = $('#mLand'); if (no) {
-        l.value = '';
-        l.disabled = true;
-        $('#mFs').value = 0;
-        $('#mTg').value = 0;
-        if (!$('#mDep').value)
-            $('#mDep').value = hm(Date.now());
-        $('#mDep').focus();
-    }
-    else {
-        l.disabled = false;
-        l.value = hm(Date.now());
-        $('#mFs').value = 1;
-    } updFee(); });
+    $('#mNoLand').addEventListener('input', () => {
+        const no = $('#mNoLand').checked, l = $('#mLand');
+        if (no) {
+            l.value = '';
+            l.disabled = true;
+            $('#mFs').value = 0;
+            $('#mTg').value = 0;
+            if (!$('#mDep').value)
+                $('#mDep').value = hm(Date.now());
+            $('#mDep').focus();
+        }
+        else {
+            l.disabled = false;
+            l.value = hm(Date.now());
+            $('#mFs').value = 1;
+        }
+        updFee();
+    });
     ['#pyC', '#pyK'].forEach(x => $(x).addEventListener('input', () => { $('#mPaid').checked = true; }));
-    $('#mLand').addEventListener('change', () => { const f = $('#mFs'); if (!$('#mLand').value && +f.value === 1 && !+$('#mTg').value)
-        f.value = 0;
-    else if ($('#mLand').value && !+f.value && !+$('#mTg').value)
-        f.value = 1; updFee(); });
+    $('#mLand').addEventListener('change', () => {
+        const f = $('#mFs');
+        if (!$('#mLand').value && +f.value === 1 && !+$('#mTg').value)
+            f.value = 0;
+        else if ($('#mLand').value && !+f.value && !+$('#mTg').value)
+            f.value = 1;
+        updFee();
+    });
     $('#movForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const reg = normReg($('#mReg').value);
@@ -720,14 +836,45 @@ td.n,th.n{text-align:right;white-space:nowrap}
         toast((editMov ? 'Mozgás frissítve: ' : 'Mozgás rögzítve: ') + reg);
         resetMov();
     });
-    function loadMov(id) { var _a, _b, _c; const m = nm(S.movements.find(x => x.id === id)); if (!m)
-        return; editMov = id; $('#mDate').value = m.date; $('#mReg').value = m.reg; $('#mType').value = m.type || ''; $('#mMtow').value = normCat(m.cat); $('#mOrigin').value = m.origin; $('#mLand').value = m.land; $('#mDep').value = m.dep; $('#mDest').value = m.dest; $('#mFs').value = (_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0); $('#mTg').value = (_b = m.tg) !== null && _b !== void 0 ? _b : 0; $('#mPob').value = (_c = m.pob) !== null && _c !== void 0 ? _c : ''; $('#mNote').value = m.note || ''; setRadio('pay', m.pay || ''); setRadio('cur', m.cur || 'EUR'); $('#saveAcWrap').hidden = true; $('#movTitle').textContent = m.reg + ' szerkesztése'; $('#movSubmit').textContent = 'Mentés'; $('#movCancel').hidden = false; updFee(); $('#movForm').scrollIntoView({ block: 'start' }); }
-    $('#movList').addEventListener('change', e => { if (e.target.closest('tr.editing'))
-        return; const d = e.target.dataset, id = d.entered || d.paid; if (!id)
-        return; const m = S.movements.find(x => x.id === id); if (m) {
-        const { id: _ } = m, o = __rest(m, ["id"]);
-        save('movements', id, Object.assign(Object.assign({}, o), { [d.paid ? 'paid' : 'entered']: e.target.checked }));
-    } });
+    function loadMov(id) {
+        var _a, _b, _c;
+        const m = nm(S.movements.find(x => x.id === id));
+        if (!m)
+            return;
+        editMov = id;
+        $('#mDate').value = m.date;
+        $('#mReg').value = m.reg;
+        $('#mType').value = m.type || '';
+        $('#mMtow').value = normCat(m.cat);
+        $('#mOrigin').value = m.origin;
+        $('#mLand').value = m.land;
+        $('#mDep').value = m.dep;
+        $('#mDest').value = m.dest;
+        $('#mFs').value = (_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0);
+        $('#mTg').value = (_b = m.tg) !== null && _b !== void 0 ? _b : 0;
+        $('#mPob').value = (_c = m.pob) !== null && _c !== void 0 ? _c : '';
+        $('#mNote').value = m.note || '';
+        setRadio('pay', m.pay || '');
+        setRadio('cur', m.cur || 'EUR');
+        $('#saveAcWrap').hidden = true;
+        $('#movTitle').textContent = m.reg + ' szerkesztése';
+        $('#movSubmit').textContent = 'Mentés';
+        $('#movCancel').hidden = false;
+        updFee();
+        $('#movForm').scrollIntoView({ block: 'start' });
+    }
+    $('#movList').addEventListener('change', e => {
+        if (e.target.closest('tr.editing'))
+            return;
+        const d = e.target.dataset, id = d.entered || d.paid;
+        if (!id)
+            return;
+        const m = S.movements.find(x => x.id === id);
+        if (m) {
+            const { id: _ } = m, o = __rest(m, ["id"]);
+            save('movements', id, Object.assign(Object.assign({}, o), { [d.paid ? 'paid' : 'entered']: e.target.checked }));
+        }
+    });
     $('#fDay').addEventListener('input', renderMov);
     $('#fReg').addEventListener('input', renderMov);
     $('#allDays').addEventListener('click', () => { $('#fDay').value = ''; renderMov(); });
@@ -746,8 +893,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
     /* printable PDF */
     let pdfLib = null;
     function loadScript(u) { return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
-    function getPdf() { if (!pdfLib)
-        pdfLib = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')).then(() => window.pdfMake).catch(e => { pdfLib = null; throw e; }); return pdfLib; }
+    function getPdf() {
+        if (!pdfLib)
+            pdfLib = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')).then(() => window.pdfMake).catch(e => { pdfLib = null; throw e; });
+        return pdfLib;
+    }
     function buildDoc(day) {
         const list = S.movements.map(nm).filter(m => m.date === day).sort((a, b) => a.ts - b.ts);
         const T = { cashE: 0, cashH: 0, cardE: 0, cardH: 0 };
@@ -806,8 +956,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         btn.textContent = 'PDF nyomtatáshoz';
     });
     /* aircraft form */
-    function setAcCats() { const loc = $('#aLocal').checked, L = loc ? STC : CATS, sel = $('#aMtow'), cur = sel.value; sel.innerHTML = '<option value="">Válasszon…</option>' + L.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join(''); if (L.some(c => c[0] === cur))
-        sel.value = cur; $('#aMtowLbl').textContent = loc ? 'MTOW (tárolási kategória)' : 'MTOW / kategória'; }
+    function setAcCats() {
+        const loc = $('#aLocal').checked, L = loc ? STC : CATS, sel = $('#aMtow'), cur = sel.value;
+        sel.innerHTML = '<option value="">Válasszon…</option>' + L.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join('');
+        if (L.some(c => c[0] === cur))
+            sel.value = cur;
+        $('#aMtowLbl').textContent = loc ? 'MTOW (tárolási kategória)' : 'MTOW / kategória';
+    }
     $('#aLocal').addEventListener('input', setAcCats);
     $('#aReg').addEventListener('input', () => { const reg = normReg($('#aReg').value), dup = reg && acBy(reg), bad = !!dup && reg !== editing, er = $('#aRegErr'); er.textContent = bad ? reg + ' már szerepel a nyilvántartásban' + (dup.type ? ' (' + dup.type + ')' : '') + '.' : ''; er.hidden = !bad; $('#aReg').classList.toggle('bad', bad); });
     let TYPEL = [];
@@ -822,20 +977,28 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function comboPick(box, v) { const inp = box.querySelector('input'); inp.value = v; comboClose(box); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
     document.querySelectorAll('.combo').forEach(box => {
         const inp = box.querySelector('input'), ul = box.querySelector('.cmenu');
-        box.querySelector('.cbtn').addEventListener('mousedown', e => { e.preventDefault(); if (ul.hidden) {
-            comboOpen(box, true);
-            inp.focus();
-        }
-        else
-            comboClose(box); });
-        inp.addEventListener('focus', () => comboOpen(box, !inp.value));
-        inp.addEventListener('input', e => { if (e.isTrusted)
-            comboOpen(box, false); });
-        inp.addEventListener('blur', () => setTimeout(() => comboClose(box), 150));
-        ul.addEventListener('mousedown', e => { const li = e.target.closest('li[data-v]'); if (li) {
+        box.querySelector('.cbtn').addEventListener('mousedown', e => {
             e.preventDefault();
-            comboPick(box, li.dataset.v);
-        } });
+            if (ul.hidden) {
+                comboOpen(box, true);
+                inp.focus();
+            }
+            else
+                comboClose(box);
+        });
+        inp.addEventListener('focus', () => comboOpen(box, !inp.value));
+        inp.addEventListener('input', e => {
+            if (e.isTrusted)
+                comboOpen(box, false);
+        });
+        inp.addEventListener('blur', () => setTimeout(() => comboClose(box), 150));
+        ul.addEventListener('mousedown', e => {
+            const li = e.target.closest('li[data-v]');
+            if (li) {
+                e.preventDefault();
+                comboPick(box, li.dataset.v);
+            }
+        });
         inp.addEventListener('keydown', e => {
             const lis = [...ul.querySelectorAll('li[data-v]')], i = lis.findIndex(l => l.classList.contains('act'));
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -878,8 +1041,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         if (editing && editing !== reg)
             await del('aircraft', editing);
-        const prev = (() => { const x = acBy(editing || reg); if (!x)
-            return {}; const { id: _ } = x, o = __rest(x, ["id"]); return o; })();
+        const prev = (() => {
+            const x = acBy(editing || reg);
+            if (!x)
+                return {};
+            const { id: _ } = x, o = __rest(x, ["id"]);
+            return o;
+        })();
         await save('aircraft', reg, Object.assign(Object.assign({}, prev), { created: prev.created || Date.now(), type: $('#aType').value.trim().toUpperCase(), cat: $('#aMtow').value, hangar: $('#aHangar').value, owner: $('#aOwner').value.trim(), note: $('#aNote').value.trim(), local: $('#aLocal').checked }));
         toast(reg + ' mentve');
         acReset();
@@ -926,49 +1094,127 @@ td.n,th.n{text-align:right;white-space:nowrap}
     });
     $('#aSearch').addEventListener('input', renderAc);
     $('#aFilter').addEventListener('input', renderAc);
-    $('#movList').addEventListener('click', e => { const ed = e.target.dataset.editmov, dn = e.target.dataset.depnow; if (ed) {
-        rowEdit = ed;
-        renderMov();
-        const f = document.querySelector('tr.editing input');
-        if (f)
-            f.focus();
-        return;
-    } if (e.target.dataset.rowsave) {
-        saveRow();
-        return;
-    } if (e.target.dataset.rowcancel) {
-        rowEdit = null;
-        renderMov();
-        return;
-    } if (dn) {
-        saveDep(dn);
-        return;
-    } const id = e.target.dataset.delmov; if (!id)
-        return; if (e.target.dataset.sure) {
-        del('movements', id);
-        toast('Mozgás törölve');
-    }
-    else {
-        e.target.dataset.sure = 1;
-        e.target.textContent = 'Biztosan?';
-    } });
+    $('#movList').addEventListener('click', e => {
+        const ed = e.target.dataset.editmov, dn = e.target.dataset.depnow;
+        if (ed) {
+            rowEdit = ed;
+            renderMov();
+            const f = document.querySelector('tr.editing input');
+            if (f)
+                f.focus();
+            return;
+        }
+        if (e.target.dataset.rowsave) {
+            saveRow();
+            return;
+        }
+        if (e.target.dataset.rowcancel) {
+            rowEdit = null;
+            renderMov();
+            return;
+        }
+        if (dn) {
+            saveDep(dn);
+            return;
+        }
+        const id = e.target.dataset.delmov;
+        if (!id)
+            return;
+        if (e.target.dataset.sure) {
+            del('movements', id);
+            toast('Mozgás törölve');
+        }
+        else {
+            e.target.dataset.sure = 1;
+            e.target.textContent = 'Biztosan?';
+        }
+    });
     /* hangars */
-    $('#hgForm').addEventListener('submit', async (e) => { e.preventDefault(); const n = $('#hName').value.trim(); if (!n)
-        return; await save('hangars', 'h' + Date.now(), { name: n, cap: Math.max(1, +$('#hCap').value || 1) }); $('#hgForm').reset(); $('#hCap').value = 4; toast('Hangár hozzáadva'); });
-    $('#hgList').addEventListener('click', e => { const tg = e.target.closest('[data-toggleon]'); if (tg) {
-        toggleOn(tg.dataset.toggleon);
-        return;
-    } const id = e.target.dataset.delhg; if (!id)
-        return; if (S.aircraft.some(a => a.hangar === id)) {
-        toast('Előbb helyezze át a gépeket');
-        return;
-    } if (e.target.dataset.sure) {
-        del('hangars', id);
+    $('#hgForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const n = $('#hName').value.trim();
+        if (!n)
+            return;
+        await save('hangars', 'h' + Date.now(), { name: n, cap: Math.max(1, +$('#hCap').value || 1) });
+        $('#hgForm').reset();
+        $('#hCap').value = 4;
+        toast('Hangár hozzáadva');
+    });
+    function saveHg(id) {
+        const h = S.hangars.find(x => x.id === id);
+        if (!h)
+            return;
+        const name = $('#heName').value.trim(), cap = Math.max(1, Math.round(+$('#heCap').value || 0));
+        if (!name) {
+            toast('Adja meg a hangár nevét');
+            $('#heName').focus();
+            return;
+        }
+        if (S.hangars.some(x => x.id !== id && x.name.trim().toLowerCase() === name.toLowerCase())) {
+            toast('Már van ilyen nevű hangár');
+            return;
+        }
+        const n = S.aircraft.filter(a => a.hangar === id).length;
+        hgEdit = null;
+        if (document.activeElement)
+            document.activeElement.blur();
+        save('hangars', id, Object.assign({}, h, { name, cap, id: undefined })).then(() => { if (n > cap)
+            toast('Mentve – figyelem: ' + n + ' gép van benne, több mint a férőhely');
+        else
+            toast('Hangár mentve'); });
+        renderHangars();
     }
-    else {
-        e.target.dataset.sure = 1;
-        e.target.textContent = 'Biztosan?';
+    $('#hgList').addEventListener('keydown', e => { if (!e.target.closest('.hcard.editing'))
+        return; if (e.key === 'Enter') {
+        e.preventDefault();
+        saveHg(hgEdit);
+    } if (e.key === 'Escape') {
+        hgEdit = null;
+        e.target.blur();
+        renderHangars();
     } });
+    $('#hgList').addEventListener('click', e => {
+        const tg = e.target.closest('[data-toggleon]');
+        if (tg) {
+            toggleOn(tg.dataset.toggleon);
+            return;
+        }
+        if (e.target.dataset.edithg) {
+            hgEdit = e.target.dataset.edithg;
+            renderHangars();
+            const i = $('#heName');
+            if (i) {
+                i.focus();
+                i.select();
+            }
+            return;
+        }
+        if (e.target.dataset.hgsave) {
+            saveHg(e.target.dataset.hgsave);
+            return;
+        }
+        if (e.target.dataset.hgcancel) {
+            hgEdit = null;
+            if (document.activeElement)
+                document.activeElement.blur();
+            renderHangars();
+            return;
+        }
+        const id = e.target.dataset.delhg;
+        if (!id)
+            return;
+        if (S.aircraft.some(a => a.hangar === id)) {
+            toast('Előbb helyezze át a gépeket');
+            return;
+        }
+        if (e.target.dataset.sure) {
+            del('hangars', id);
+        }
+        else {
+            e.target.dataset.sure = 1;
+            e.target.textContent = 'Biztosan?';
+        }
+    });
     /* settings */
     $('#cfgForm').addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); saveCfg(Object.assign(Object.assign({ name: $('#cName').value.trim() || 'Repülőtér', icao: normReg($('#cIcao').value).slice(0, 4) || 'LHXX', fees: readTiers(), feesEur: readTiersE() }, readPk()), { rate: +$('#cRate').value || DEF.rate, custom: true })); feeMode(false); toast('Beállítások mentve'); });
     ['#kMtow', '#kFs', '#kTg', '#kLocal'].forEach(s => $(s).addEventListener('input', calc));
@@ -995,20 +1241,29 @@ td.n,th.n{text-align:right;white-space:nowrap}
         else
             n.textContent = 'Ez a típus még nincs a nyilvántartásban – válasszon kategóriát.';
     });
-    $('#cfgForm').addEventListener('input', e => { const r = +$('#cRate').value || 0, h = v => Math.round((+v || 0) * r); if (e.target.id === 'cRate' || e.target.dataset.tfeee || (e.target.dataset.pk || '').endsWith('Eur')) {
-        document.querySelectorAll('[data-tfeee]').forEach(x => $('#tf-' + x.dataset.tfeee).value = h(x.value));
-        document.querySelectorAll('[data-pk$=Eur]').forEach(x => $('#' + x.dataset.pk.slice(0, -3) + '-' + x.dataset.c).value = h(x.value));
-    } });
+    $('#cfgForm').addEventListener('input', e => {
+        const r = +$('#cRate').value || 0, h = v => Math.round((+v || 0) * r);
+        if (e.target.id === 'cRate' || e.target.dataset.tfeee || (e.target.dataset.pk || '').endsWith('Eur')) {
+            document.querySelectorAll('[data-tfeee]').forEach(x => $('#tf-' + x.dataset.tfeee).value = h(x.value));
+            document.querySelectorAll('[data-pk$=Eur]').forEach(x => $('#' + x.dataset.pk.slice(0, -3) + '-' + x.dataset.c).value = h(x.value));
+        }
+    });
     /* fee edit mode */
-    function feeMode(on) { if (on) {
-        $('#feeEdit').hidden = true;
-        renderCfg();
-    } $('#feeEdit').hidden = !on; $('#feeLocked').hidden = on; $('#feeCancel').hidden = !on; if (on)
-        $('#cRate').focus();
-    else {
-        document.activeElement && document.activeElement.blur();
-        renderCfg();
-    } }
+    function feeMode(on) {
+        if (on) {
+            $('#feeEdit').hidden = true;
+            renderCfg();
+        }
+        $('#feeEdit').hidden = !on;
+        $('#feeLocked').hidden = on;
+        $('#feeCancel').hidden = !on;
+        if (on)
+            $('#cRate').focus();
+        else {
+            document.activeElement && document.activeElement.blur();
+            renderCfg();
+        }
+    }
     $('#feeEditBtn').addEventListener('click', () => feeMode(true));
     $('#feeCancel').addEventListener('click', () => feeMode(false));
     /* packages */
@@ -1051,20 +1306,29 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#pkList').innerHTML = '<div class="scroll"><table class="stack"><thead><tr><th>Lajstrom</th><th>Csomag</th><th>Időszak</th><th>Kategória</th><th>Leszállás</th><th class="n">Ár (bruttó)</th><th>Fizetve</th><th></th></tr></thead><tbody>' + list.map(p => { const n = S.movements.filter(m => m.pkg === p.id).length; return '<tr><td class="reg">' + esc(p.reg) + '</td><td><span class="tag ' + (p.kind === 'day' ? 'arr' : 'dep') + '">' + PK[p.kind] + '</span></td><td>' + esc(periodTxt(p)) + (pkActive(p) ? ' <span class="st-on">érvényes</span>' : '') + '</td><td>' + esc(pkCatName(p.kind, p.cat)) + '</td><td>' + n + '</td><td class="n">' + ft(p.price) + '<br><span class="muted">' + eu(p.priceEur) + '</span></td><td><label class="chk" style="margin:0"><input type="checkbox" data-pkpaid="' + esc(p.id) + '"' + (p.paid ? ' checked' : '') + '> ' + (p.paid ? 'igen' : 'nem') + '</label></td><td><button class="sm del" type="button" data-delpk="' + esc(p.id) + '">Törlés</button></td></tr>'; }).join('') + '</tbody></table></div>';
     }
     $('#pFilter').addEventListener('input', renderPk);
-    $('#pkList').addEventListener('change', e => { const id = e.target.dataset.pkpaid; if (!id)
-        return; const p = S.packages.find(x => x.id === id); if (p) {
-        const { id: _ } = p, o = __rest(p, ["id"]);
-        save('packages', id, Object.assign(Object.assign({}, o), { paid: e.target.checked }));
-    } });
-    $('#pkList').addEventListener('click', e => { const id = e.target.dataset.delpk; if (!id)
-        return; if (e.target.dataset.sure) {
-        del('packages', id);
-        toast('Csomag törölve');
-    }
-    else {
-        e.target.dataset.sure = 1;
-        e.target.textContent = 'Biztosan?';
-    } });
+    $('#pkList').addEventListener('change', e => {
+        const id = e.target.dataset.pkpaid;
+        if (!id)
+            return;
+        const p = S.packages.find(x => x.id === id);
+        if (p) {
+            const { id: _ } = p, o = __rest(p, ["id"]);
+            save('packages', id, Object.assign(Object.assign({}, o), { paid: e.target.checked }));
+        }
+    });
+    $('#pkList').addEventListener('click', e => {
+        const id = e.target.dataset.delpk;
+        if (!id)
+            return;
+        if (e.target.dataset.sure) {
+            del('packages', id);
+            toast('Csomag törölve');
+        }
+        else {
+            e.target.dataset.sure = 1;
+            e.target.textContent = 'Biztosan?';
+        }
+    });
     /* aircraft profile */
     let profReg = null, profYear = new Date().getFullYear();
     const monRec = (reg, mo) => S.storage.find(s => s.reg === reg && s.month === mo);
@@ -1102,24 +1366,34 @@ td.n,th.n{text-align:right;white-space:nowrap}
             '<div class="mgrid">' + cells + '</div>' +
             (other.length ? '<h3 style="margin-top:18px">Egyéb rögzített tárolások</h3><ul class="olist">' + other.map(s => '<li>' + esc(dt(s.start) + ' – ' + dt(s.end || s.start)) + ' · ' + (s.kind === 'day' ? esc(s.days) + ' nap' : '31 nap') + ' · ' + eu(s.grossEur) + ' bruttó · ' + (s.paid ? '<span class="st-on">fizetve</span>' : '<span style="color:var(--red)">nincs fizetve</span>') + '</li>').join('') + '</ul>' : '');
     }
-    $('#acProfile').addEventListener('click', e => { if (e.target.id === 'profClose') {
-        profReg = null;
-        renderProfile();
-        return;
-    } const py = e.target.dataset.py; if (py) {
-        profYear += +py;
-        renderProfile();
-    } });
-    $('#acProfile').addEventListener('change', async (e) => { if (e.target.id === 'pSince') {
-        const a = acBy(profReg), v = e.target.value;
-        if (a && v) {
-            const { id } = a, o = __rest(a, ["id"]);
-            await save('aircraft', id, Object.assign(Object.assign({}, o), { since: v }));
-            toast('Tárolás kezdete: ' + v.replace('-', '.') + '.');
+    $('#acProfile').addEventListener('click', e => {
+        if (e.target.id === 'profClose') {
+            profReg = null;
+            renderProfile();
+            return;
         }
-        return;
-    } const mo = e.target.dataset.mpaid; if (!mo || !profReg)
-        return; await setMonthPaid(profReg, mo, e.target.checked); renderProfile(); });
+        const py = e.target.dataset.py;
+        if (py) {
+            profYear += +py;
+            renderProfile();
+        }
+    });
+    $('#acProfile').addEventListener('change', async (e) => {
+        if (e.target.id === 'pSince') {
+            const a = acBy(profReg), v = e.target.value;
+            if (a && v) {
+                const { id } = a, o = __rest(a, ["id"]);
+                await save('aircraft', id, Object.assign(Object.assign({}, o), { since: v }));
+                toast('Tárolás kezdete: ' + v.replace('-', '.') + '.');
+            }
+            return;
+        }
+        const mo = e.target.dataset.mpaid;
+        if (!mo || !profReg)
+            return;
+        await setMonthPaid(profReg, mo, e.target.checked);
+        renderProfile();
+    });
     /* storage payments overview */
     async function setMonthPaid(reg, mo, on) {
         const a = acBy(reg);
@@ -1165,14 +1439,17 @@ td.n,th.n{text-align:right;white-space:nowrap}
             (skip.length ? '<div class="card tcol" style="grid-column:1/-1"><h3 class="muted">Nem esedékes ebben a hónapban</h3><p class="muted" style="margin:0">' + skip.map(a => esc(a.id) + (STC.some(c => c[0] === a.cat) ? ' (tárolás kezdete: ' + esc(sinceOf(a).replace('-', '.')) + '.)' : ' (nincs tárolási kategória)')).join(' · ') + '</p></div>' : '');
     }
     $('#tMonth').addEventListener('input', renderTar);
-    $('#tarLists').addEventListener('click', e => { const d = e.target.dataset, mo = $('#tMonth').value || dayKey(Date.now()).slice(0, 7); if (d.tpay)
-        setMonthPaid(d.tpay, mo, true);
-    else if (d.tunpay)
-        setMonthPaid(d.tunpay, mo, false);
-    else if (d.tprof) {
-        location.hash = 'gepek';
-        setTimeout(() => openProfile(d.tprof), 50);
-    } });
+    $('#tarLists').addEventListener('click', e => {
+        const d = e.target.dataset, mo = $('#tMonth').value || dayKey(Date.now()).slice(0, 7);
+        if (d.tpay)
+            setMonthPaid(d.tpay, mo, true);
+        else if (d.tunpay)
+            setMonthPaid(d.tunpay, mo, false);
+        else if (d.tprof) {
+            location.hash = 'gepek';
+            setTimeout(() => openProfile(d.tprof), 50);
+        }
+    });
     /* revenue */
     const rMode = () => radio('rmode');
     function isoWeek(k) { const [y, m, d] = k.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-W' + pad(Math.ceil(((t - y0) / 864e5 + 1) / 7)); }
@@ -1252,8 +1529,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
     /* storage records */
     const stKind = () => radio('stk');
     function stCalc() { const cat = $('#sCat').value, k = stKind(), days = Math.max(1, +$('#sDays').value || 1), ne = cat ? (k === 'day' ? pkEur('stDay', 'all') * days : pkEur('stMonth', cat)) : 0; return { ne: r2(ne), ge: r2(ne * VAT), days }; }
-    function stEnd() { const st = $('#sStart').value; if (!st)
-        return ''; return stKind() === 'day' ? addDays(st, Math.max(1, +$('#sDays').value || 1) - 1) : addDays(st, 30); }
+    function stEnd() {
+        const st = $('#sStart').value;
+        if (!st)
+            return '';
+        return stKind() === 'day' ? addDays(st, Math.max(1, +$('#sDays').value || 1) - 1) : addDays(st, 30);
+    }
     function updSt() {
         $('#sDaysW').hidden = stKind() !== 'day';
         const c = stCalc(), st = $('#sStart').value;
@@ -1263,8 +1544,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     function resetSt() { $('#stForm').reset(); $('#sCat').innerHTML = '<option value="">Válasszon…</option>' + STC.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join(''); $('#sStart').value = dayKey(Date.now()); updSt(); }
     ['#stD', '#stM', '#sCat', '#sStart', '#sDays'].forEach(x => $(x).addEventListener('input', updSt));
-    $('#sReg').addEventListener('input', () => { const a = acBy($('#sReg').value); if (a && STC.some(c => c[0] === a.cat))
-        $('#sCat').value = a.cat; updSt(); });
+    $('#sReg').addEventListener('input', () => {
+        const a = acBy($('#sReg').value);
+        if (a && STC.some(c => c[0] === a.cat))
+            $('#sCat').value = a.cat;
+        updSt();
+    });
     $('#stForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const reg = normReg($('#sReg').value), cat = $('#sCat').value;
@@ -1279,20 +1564,29 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const list = S.storage.filter(s => B.keyOf(s.start)).sort((a, b) => a.start.localeCompare(b.start));
         $('#stList').innerHTML = list.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Időszak</th><th>Lajstrom</th><th>Tárolás</th><th>Kategória</th><th class="n">Nettó</th><th class="n">Bruttó</th><th>Fizetve</th><th></th></tr></thead><tbody>' + list.map(s => '<tr><td>' + esc(dt(s.start) + ' – ' + dt(s.end || s.start)) + '</td><td class="reg">' + esc(s.reg) + '</td><td>' + (s.kind === 'day' ? esc(s.days) + ' nap' : 'havi') + '</td><td>' + esc(catName(s.cat)) + '</td><td class="n">' + eu(s.netEur) + '<br><span class="muted">' + ft(s.net) + '</span></td><td class="n">' + eu(s.grossEur) + '<br><span class="muted">' + ft(s.gross) + '</span></td><td><label class="chk" style="margin:0"><input type="checkbox" data-stpaid="' + esc(s.id) + '"' + (s.paid ? ' checked' : '') + '> ' + (s.paid ? 'igen' : 'nem') + '</label></td><td><button class="sm del" type="button" data-delst="' + esc(s.id) + '">Törlés</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Ebben az időszakban nincs rögzített tárolás.</div>';
     }
-    $('#stList').addEventListener('change', e => { const id = e.target.dataset.stpaid; if (!id)
-        return; const s = S.storage.find(x => x.id === id); if (s) {
-        const { id: _ } = s, o = __rest(s, ["id"]);
-        save('storage', id, Object.assign(Object.assign({}, o), { paid: e.target.checked }));
-    } });
-    $('#stList').addEventListener('click', e => { const id = e.target.dataset.delst; if (!id)
-        return; if (e.target.dataset.sure) {
-        del('storage', id);
-        toast('Tárolás törölve');
-    }
-    else {
-        e.target.dataset.sure = 1;
-        e.target.textContent = 'Biztosan?';
-    } });
+    $('#stList').addEventListener('change', e => {
+        const id = e.target.dataset.stpaid;
+        if (!id)
+            return;
+        const s = S.storage.find(x => x.id === id);
+        if (s) {
+            const { id: _ } = s, o = __rest(s, ["id"]);
+            save('storage', id, Object.assign(Object.assign({}, o), { paid: e.target.checked }));
+        }
+    });
+    $('#stList').addEventListener('click', e => {
+        const id = e.target.dataset.delst;
+        if (!id)
+            return;
+        if (e.target.dataset.sure) {
+            del('storage', id);
+            toast('Tárolás törölve');
+        }
+        else {
+            e.target.dataset.sure = 1;
+            e.target.textContent = 'Biztosan?';
+        }
+    });
     /* boot */
     $('#fDay').value = dayKey(Date.now());
     resetMov();
@@ -1358,37 +1652,76 @@ td.n,th.n{text-align:right;white-space:nowrap}
             $('#feeLocked').append(n);
         }
         await loadAll();
-        sb.channel('records-' + Date.now()).on('postgres_changes', { event: '*', schema: 'public', table: 'records' }, p => { if (p.eventType === 'DELETE') {
-            if (p.old)
-                dropRec(p.old.collection, p.old.id);
-        }
-        else
-            applyRec(p.new); rerender(); }).subscribe(st => { if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT')
-            toast('Az élő frissítés megszakadt – frissítse az oldalt'); });
-        document.addEventListener('visibilitychange', () => { if (!document.hidden)
-            loadAll(); });
+        sb.channel('records-' + Date.now()).on('postgres_changes', { event: '*', schema: 'public', table: 'records' }, p => {
+            if (p.eventType === 'DELETE') {
+                if (p.old)
+                    dropRec(p.old.collection, p.old.id);
+            }
+            else
+                applyRec(p.new);
+            rerender();
+        }).subscribe(st => {
+            if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT')
+                toast('Az élő frissítés megszakadt – frissítse az oldalt');
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden)
+                loadAll();
+        });
     }
     const uName = u => { const m = (u && u.user_metadata) || {}; return (m.name || m.full_name || m.display_name || '').trim(); };
-    function showUser(u) { const n = uName(u), b = $('#userName'); b.innerHTML = ''; const i = document.createElement('span'); i.className = 'uico'; i.textContent = (n || u.email || '?').trim().charAt(0).toUpperCase(); const t = document.createElement('span'); t.className = 'utxt'; const a = document.createElement('b'); a.textContent = n || u.email || ''; t.append(a); if (n) {
-        const e = document.createElement('small');
-        e.textContent = u.email || '';
-        t.append(e);
+    function showUser(u) {
+        const n = uName(u), b = $('#userName');
+        b.innerHTML = '';
+        const i = document.createElement('span');
+        i.className = 'uico';
+        i.textContent = (n || u.email || '?').trim().charAt(0).toUpperCase();
+        const t = document.createElement('span');
+        t.className = 'utxt';
+        const a = document.createElement('b');
+        a.textContent = n || u.email || '';
+        t.append(a);
+        if (n) {
+            const e = document.createElement('small');
+            e.textContent = u.email || '';
+            t.append(e);
+        }
+        else {
+            const e = document.createElement('small');
+            e.textContent = 'név megadása';
+            t.append(e);
+        }
+        b.append(i, t);
+        b.hidden = false;
     }
-    else {
-        const e = document.createElement('small');
-        e.textContent = 'név megadása';
-        t.append(e);
-    } b.append(i, t); b.hidden = false; }
-    $('#userName').addEventListener('click', async () => { const cur = uName(me), n = prompt('Az Ön neve (ez jelenik meg a menüsorban):', cur); if (n === null)
-        return; const { data, error } = await sb.auth.updateUser({ data: { name: n.trim() } }); if (error) {
-        toast('A név mentése nem sikerült');
-        return;
-    } me = data.user; showUser(me); toast('Név mentve'); });
-    $('#expBtn').addEventListener('click', () => { const recs = []; for (const c of COLS)
-        for (const x of S[c]) {
-            const { id } = x, d = __rest(x, ["id"]);
-            recs.push({ collection: c, id, data: d });
-        } recs.push({ collection: 'config', id: 'settings', data: S.cfg }); const blob = new Blob([JSON.stringify({ format: 'repter-admin-export', version: 1, exported: new Date().toISOString(), records: recs }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'repter-adatok-' + dayKey(Date.now()) + '.json'; a.click(); toast(recs.length + ' tétel mentve'); });
+    $('#userName').addEventListener('click', async () => {
+        const cur = uName(me), n = prompt('Az Ön neve (ez jelenik meg a menüsorban):', cur);
+        if (n === null)
+            return;
+        const { data, error } = await sb.auth.updateUser({ data: { name: n.trim() } });
+        if (error) {
+            toast('A név mentése nem sikerült');
+            return;
+        }
+        me = data.user;
+        showUser(me);
+        toast('Név mentve');
+    });
+    $('#expBtn').addEventListener('click', () => {
+        const recs = [];
+        for (const c of COLS)
+            for (const x of S[c]) {
+                const { id } = x, d = __rest(x, ["id"]);
+                recs.push({ collection: c, id, data: d });
+            }
+        recs.push({ collection: 'config', id: 'settings', data: S.cfg });
+        const blob = new Blob([JSON.stringify({ format: 'repter-admin-export', version: 1, exported: new Date().toISOString(), records: recs }, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'repter-adatok-' + dayKey(Date.now()) + '.json';
+        a.click();
+        toast(recs.length + ' tétel mentve');
+    });
     $('#impFile').addEventListener('change', async (e) => {
         const f = e.target.files[0];
         e.target.value = '';
@@ -1440,15 +1773,27 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const opts = r => Object.entries(ROLES).filter(([k]) => myRole === 'owner' || k === 'editor' || k === 'viewer' || k === r).map(([k, v]) => '<option value="' + k + '"' + (k === r ? ' selected' : '') + '>' + v + '</option>').join('');
         box.innerHTML = '<div class="scroll"><table class="stack"><thead><tr><th>Felhasználó</th><th>Utolsó belépés</th><th>Szerepkör</th></tr></thead><tbody>' + data.map(u => { const locked = myRole !== 'owner' && (u.role === 'owner' || u.role === 'admin'); return '<tr><td><b>' + esc(u.name || u.email) + '</b>' + (u.name ? '<br><span class="muted">' + esc(u.email) + '</span>' : '') + (me && u.id === me.id ? ' <span class="tag arr">Ön</span>' : '') + '</td><td>' + (u.last_sign_in ? esc(new Date(u.last_sign_in).toLocaleString('hu-HU')) : '<span class="muted">még nem lépett be</span>') + '</td><td>' + (locked ? esc(ROLES[u.role]) : '<select data-uid="' + esc(u.id) + '" aria-label="Szerepkör" style="width:auto">' + opts(u.role) + '</select>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }
-    $('#usersList').addEventListener('change', async (e) => { const id = e.target.dataset.uid; if (!id)
-        return; const { error } = await sb.rpc('set_role', { target: id, new_role: e.target.value }); if (error)
-        toast(error.message);
-    else
-        toast('Szerepkör mentve: ' + ROLES[e.target.value] + (me && id === me.id ? ' – a változás a következő belépéskor lép életbe' : '')); loadUsers(); });
-    $('#logoutBtn').addEventListener('click', async () => { const b = $('#logoutBtn'); b.disabled = true; b.textContent = 'Kilépés…'; try {
-        await sb.auth.signOut();
-    }
-    catch (e) { } location.reload(); });
+    $('#usersList').addEventListener('change', async (e) => {
+        const id = e.target.dataset.uid;
+        if (!id)
+            return;
+        const { error } = await sb.rpc('set_role', { target: id, new_role: e.target.value });
+        if (error)
+            toast(error.message);
+        else
+            toast('Szerepkör mentve: ' + ROLES[e.target.value] + (me && id === me.id ? ' – a változás a következő belépéskor lép életbe' : ''));
+        loadUsers();
+    });
+    $('#logoutBtn').addEventListener('click', async () => {
+        const b = $('#logoutBtn');
+        b.disabled = true;
+        b.textContent = 'Kilépés…';
+        try {
+            await sb.auth.signOut();
+        }
+        catch (e) { }
+        location.reload();
+    });
     $('#loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = $('#lBtn');
@@ -1489,8 +1834,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
             startData(data.session.user);
         else
             showLogin();
-        sb.auth.onAuthStateChange((ev, ses) => { if (ev === 'SIGNED_OUT')
-            location.reload(); });
+        sb.auth.onAuthStateChange((ev, ses) => {
+            if (ev === 'SIGNED_OUT')
+                location.reload();
+        });
     })();
 })();
 </script>
