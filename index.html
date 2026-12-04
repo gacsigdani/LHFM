@@ -377,7 +377,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <input type="radio" name="fu" id="fuA" value="avgas" checked><label for="fuA">Avgas</label>
       </div>
       <label for="fuKind">Mozgás típusa</label><select id="fuKind" required></select>
-      <label for="fuQty">Mennyiség (liter)</label><input id="fuQty" type="number" min="0.01" step="0.01" required inputmode="decimal">
+      <label for="fuQty" id="fuQtyLbl">Mennyiség (liter)</label><input id="fuQty" type="number" min="0.01" step="0.01" required inputmode="decimal">
       <div id="fuInW">
         <label for="fuSup">Szállító / átadó megnevezése</label><input id="fuSup">
         <div class="row"><div><label for="fuLic">Engedély száma</label><input id="fuLic"></div><div><label for="fuSite">Telephelye</label><input id="fuSite"></div></div>
@@ -1658,7 +1658,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const FDEC = [['ertekesites', '5.1 Értékesítés'], ['elszallitas', '5.2 Elszállítás/átminősítés'], ['atadas', '5.3 Átadás más telephelyre'], ['uresvaltas', '5.4 Üresváltás'], ['sajat', '5.5 Saját felhasználás'], ['mintavetel', '5.6 Mintavétel'], ['hiany', '5.7 Készletfelvétellel megállapított hiány']];
     const FDEF = { date: '2026-12-01', company: 'Meidl Airport Kft. Fertőszentmiklós 9444 Pf20', esz98: { stock: 7519.43, counter: 242223 }, kerozin: { stock: 7213.55, counter: 159351 }, avgas: { stock: 8522.72, counter: 930293 } };
     const fIsInc = k => FINC.some(x => x[0] === k);
-    const fKindName = k => { const x = FINC.concat(FDEC).find(y => y[0] === k); return x ? x[1] : k; };
+    const fKindName = k => { if (k === 'counter')
+        return 'Számlálóállás beállítása'; const x = FINC.concat(FDEC).find(y => y[0] === k); return x ? x[1] : k; };
+    const isOwner = () => myRole === 'owner';
+    const fAllowed = k => isOwner() || k === 'beszerzes' || FDEC.some(y => y[0] === k);
     const fName = f => { const x = FUELS.find(y => y[0] === f); return x ? x[1] : f; };
     const lit = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const cnt = n => n == null ? '–' : Math.round(+n || 0).toLocaleString('hu-HU');
@@ -1672,10 +1675,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
             FDEC.forEach(k => { r.dec[k[0]] = 0; });
             if (day >= I.date) {
                 let open = +I[f].stock || 0, cnt = +I[f].counter || 0;
-                for (const x of S.fuel) {
-                    if (x.fuel !== f || x.date < I.date)
-                        continue;
+                let dayCnt = null;
+                const recs = S.fuel.filter(x => x.fuel === f && x.date >= I.date).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
+                for (const x of recs) {
                     const q = +x.qty || 0;
+                    if (x.kind === 'counter') {
+                        if (x.date < day)
+                            cnt = q;
+                        else if (x.date === day) {
+                            dayCnt = q;
+                            r.items.push(x);
+                        }
+                        continue;
+                    }
                     if (x.date < day) {
                         open += fIsInc(x.kind) ? q : -q;
                         if (x.kind === 'ertekesites')
@@ -1695,19 +1707,28 @@ td.n,th.n{text-align:right;white-space:nowrap}
                 }
                 r.open = open;
                 r.close = open + r.incT - r.decT;
-                r.cStart = cnt;
-                r.cEnd = cnt + r.dec.ertekesites;
+                r.cStart = dayCnt != null ? dayCnt : cnt;
+                r.cEnd = r.cStart + r.dec.ertekesites;
             }
             res[f] = r;
         });
         return res;
     }
     function fuStockNow(f) { const d = fuelDay(addDays(dayKey(Date.now()), 1)); return d[f].open; }
-    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = '<optgroup label="4. Készletnövekedés">' + FINC.map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>'; $('#fuKind').value = cur || 'ertekesites'; }
+    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása</option></optgroup>' : '') + '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>'; $('#fuKind').value = cur && fAllowed(cur) ? cur : 'ertekesites'; }
     function updFu() {
         const k = $('#fuKind').value, f = radio('fu'), q = +$('#fuQty').value || 0, inc = fIsInc(k);
         $('#fuInW').hidden = !inc;
         $('#fuSaleW').hidden = k !== 'ertekesites';
+        $('#fuQtyLbl').textContent = k === 'counter' ? 'Mechanikus számláló állása' : 'Mennyiség (liter)';
+        $('#fuQty').step = k === 'counter' ? '1' : '0.01';
+        $('#fuQty').min = k === 'counter' ? '0' : '0.01';
+        if (k === 'counter') {
+            const d0 = fuelDay($('#fuDate').value || dayKey(Date.now()))[f];
+            $('#fuOut').textContent = q ? cnt(q) : '–';
+            $('#fuInfo').textContent = fName(f) + ' · a nap kezdő számlálóállása erre változik' + (d0.cStart != null ? ' (most: ' + cnt(d0.cStart) + ')' : '') + '. A készletet nem érinti.';
+            return;
+        }
         const date = $('#fuDate').value || dayKey(Date.now()), d = fuelDay(date)[f];
         if (d.open == null) {
             $('#fuOut').textContent = '–';
@@ -1718,7 +1739,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (fuEdit) {
             const o = S.fuel.find(x => x.id === fuEdit);
             if (o && o.fuel === f && o.date === date)
-                close -= fIsInc(o.kind) ? +o.qty : -o.qty;
+                close -= o.kind === 'counter' ? 0 : fIsInc(o.kind) ? +o.qty : -o.qty;
         }
         const after = close + (inc ? q : -q);
         $('#fuOut').textContent = (inc ? '+' : '−') + lit(q) + ' l';
@@ -1735,6 +1756,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return;
         }
         const k = $('#fuKind').value, inc = fIsInc(k), date = $('#fuDate').value;
+        if (!fAllowed(k) || (k === 'counter' && !isOwner())) {
+            toast('Ezt a mozgástípust csak tulajdonos rögzítheti');
+            return;
+        }
         if (date < fInit().date) {
             toast('A dátum a kezdő nap előtti – állítsa át a Kezdő adatokat');
             return;
@@ -1813,6 +1838,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }, 300);
     }
     function renderFuel() {
+        if (document.activeElement !== $('#fuKind')) {
+            fuKinds();
+            updFu();
+        }
         if (!$('#fuReport'))
             return;
         if (!S.fuel)
@@ -1822,15 +1851,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const day = $('#fuDay').value || today;
         $('#fuReport').innerHTML = '<div class="phead"><div><b>4. melléklet a 45/2016. (XI.29.) NGM rendelethez</b><br><span class="muted">' + esc(I.company) + '</span></div><b>Dátum: ' + esc(dt(day)) + '</b></div><div class="scroll">' + fuReportHtml(day) + '</div>';
         const items = S.fuel.filter(x => x.date === day).sort((a, b) => String(a.time).localeCompare(String(b.time)));
-        $('#fuList').innerHTML = items.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Idő</th><th>Üzemanyag</th><th>Mozgás</th><th class="n">Liter</th><th>Partner / gép</th><th>Megjegyzés</th><th>Rögzítette</th><th></th></tr></thead><tbody>' + items.map(x => { const inc = fIsInc(x.kind); return '<tr><td>' + esc(x.time || '') + '</td><td>' + esc(fName(x.fuel)) + '</td><td>' + esc(fKindName(x.kind)) + '</td><td class="n" style="color:' + (inc ? 'var(--ok)' : 'inherit') + '"><b>' + (inc ? '+' : '−') + lit(x.qty) + '</b></td><td>' + esc(inc ? [x.supplier, x.license, x.site, x.doc].filter(Boolean).join(' · ') : x.reg || '') + '</td><td>' + esc(x.note || '') + '</td><td class="muted">' + esc(x.by || '') + '</td><td style="white-space:nowrap"><button class="sm" type="button" data-editfu="' + esc(x.id) + '">Szerk.</button> <button class="sm del" type="button" data-delfu="' + esc(x.id) + '">Törlés</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Ezen a napon nincs rögzített üzemanyag-mozgás.</div>';
+        $('#fuList').innerHTML = items.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Idő</th><th>Üzemanyag</th><th>Mozgás</th><th class="n">Liter</th><th>Partner / gép</th><th>Megjegyzés</th><th>Rögzítette</th><th></th></tr></thead><tbody>' + items.map(x => { const inc = fIsInc(x.kind), ctr = x.kind === 'counter', may = fAllowed(x.kind) && (!ctr || isOwner()); return '<tr><td>' + esc(x.time || '') + '</td><td>' + esc(fName(x.fuel)) + '</td><td>' + esc(fKindName(x.kind)) + '</td><td class="n" style="color:' + (inc ? 'var(--ok)' : 'inherit') + '"><b>' + (ctr ? 'számláló: ' + cnt(x.qty) : (inc ? '+' : '−') + lit(x.qty)) + '</b></td><td>' + esc(inc ? [x.supplier, x.license, x.site, x.doc].filter(Boolean).join(' · ') : x.reg || '') + '</td><td>' + esc(x.note || '') + '</td><td class="muted">' + esc(x.by || '') + '</td><td style="white-space:nowrap">' + (may ? '<button class="sm" type="button" data-editfu="' + esc(x.id) + '">Szerk.</button> <button class="sm del" type="button" data-delfu="' + esc(x.id) + '">Törlés</button>' : '<span class="muted">csak tulajdonos</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Ezen a napon nincs rögzített üzemanyag-mozgás.</div>';
         renderFuelMonth();
         if (document.activeElement && $('#fuInitCard').contains(document.activeElement))
             return;
         $('#fiDate').value = I.date;
         $('#fiCo').value = I.company;
         $('#fiRows').innerHTML = '<div class="scroll"><table><thead><tr><th>Üzemanyag</th><th>Nyitókészlet (liter)</th><th>Számláló kezdő állása</th></tr></thead><tbody>' + FUELS.map(([f, , n]) => '<tr><td>' + esc(n) + '</td><td><input type="number" step="0.01" data-fis="' + f + '" value="' + esc(I[f].stock) + '" aria-label="' + esc(n) + ' nyitókészlet"></td><td><input type="number" step="0.01" data-fic="' + f + '" value="' + esc(I[f].counter) + '" aria-label="' + esc(n) + ' számláló"></td></tr>').join('') + '</tbody></table></div>';
-        $('#fiSave').hidden = !isAdmin;
-        $('#fuInitCard').querySelectorAll('input').forEach(i => { i.disabled = !isAdmin; });
+        $('#fiSave').hidden = !isOwner();
+        $('#fuInitCard').querySelectorAll('input').forEach(i => { i.disabled = !isOwner(); });
     }
     function fuMonthData() {
         const mo = $('#fuMonth').value || dayKey(Date.now()).slice(0, 7), f = radio('fm') || 'avgas', [y, m] = mo.split('-').map(Number), n = new Date(y, m, 0).getDate(), rows = [];
@@ -1881,7 +1910,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
     });
     $('#fiSave').addEventListener('click', () => {
-        if (!isAdmin)
+        if (!isOwner())
             return;
         const o = { date: $('#fiDate').value || FDEF.date, company: $('#fiCo').value.trim() };
         FUELS.forEach(([f]) => { o[f] = { stock: +($('[data-fis="' + f + '"]').value) || 0, counter: +($('[data-fic="' + f + '"]').value) || 0 }; });
