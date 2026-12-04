@@ -944,10 +944,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const fhead = keep.map(i => head[i]), frows = rows.map(r => keep.map(i => r[i]));
         let widths = keep.map(i => PDFC[i].w);
         if (widths.indexOf('*') < 0 && widths.length) {
-            let mi = 0;
-            widths.forEach((w, i) => { if (w > widths[mi])
-                mi = i; });
-            widths[mi] = '*';
+            const sum = widths.reduce((x, y) => x + y, 0), f = Math.max(1, (786 - 9 * widths.length) / sum);
+            widths = widths.map(w => Math.floor(w * f));
         }
         const showFee = sel.cash || sel.card;
         const c = S.cfg;
