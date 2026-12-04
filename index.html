@@ -1718,7 +1718,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         return res;
     }
     function fuStockNow(f) { const d = fuelDay(addDays(dayKey(Date.now()), 1)); return d[f].open; }
-    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása</option></optgroup>' : '') + '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>'; $('#fuKind').value = cur && fAllowed(cur) ? cur : 'ertekesites'; }
+    function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>' + (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása (külön, ha szükséges)</option></optgroup>' : ''); $('#fuKind').value = cur && fAllowed(cur) && (cur !== 'counter' || isOwner()) ? cur : 'ertekesites'; }
     function updFu() {
         const k = $('#fuKind').value, f = radio('fu'), q = +$('#fuQty').value || 0, inc = fIsInc(k);
         $('#fuInW').hidden = !inc;
@@ -1747,7 +1747,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#fuOut').textContent = (inc ? '+' : '−') + lit(q) + ' l';
         $('#fuInfo').textContent = fName(f) + ' · ' + fKindName(k) + ' · a nap végi készlet utána: ' + lit(after) + ' l' + (after < 0 ? ' – FIGYELEM: negatív készlet!' : '');
     }
-    function resetFu() { fuEdit = null; $('#fuForm').reset(); fuKinds(); $('#fuDate').value = $('#fuDay').value || dayKey(Date.now()); $('#fuTime').value = hm(Date.now()); $('#fuTitle').textContent = 'Üzemanyag-mozgás rögzítése'; $('#fuSubmit').textContent = 'Rögzítés'; $('#fuCancel').hidden = true; updFu(); }
+    function resetFu() { fuEdit = null; $('#fuForm').reset(); fuKinds(); $('#fuKind').value = 'ertekesites'; $('#fuDate').value = $('#fuDay').value || dayKey(Date.now()); $('#fuTime').value = hm(Date.now()); $('#fuTitle').textContent = 'Üzemanyag-mozgás rögzítése'; $('#fuSubmit').textContent = 'Rögzítés'; $('#fuCancel').hidden = true; updFu(); }
     ['#fuKind', '#fuQty', '#fuDate', '#fuE', '#fuK', '#fuA'].forEach(x => $(x).addEventListener('input', updFu));
     $('#fuCancel').addEventListener('click', resetFu);
     $('#fuForm').addEventListener('submit', async (e) => {
@@ -1938,14 +1938,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
             setTimeout(() => fr.remove(), 60000);
         }, 300);
     }
-    $('#fuMSheets').addEventListener('click', () => { const mo = $('#fuMonth').value || dayKey(Date.now()).slice(0, 7), [y, m] = mo.split('-').map(Number), n = new Date(y, m, 0).getDate(), st = fInit().date, days = []; for (let d = 1; d <= n; d++) {
-        const k = mo + '-' + pad(d);
-        if (k >= st)
-            days.push(k);
-    } if (!days.length) {
-        toast('Ez a hónap a kezdő nap előtti');
-        return;
-    } printSheets('Üzemanyag napi lapok ' + mo, days); });
+    $('#fuMSheets').addEventListener('click', () => {
+        const mo = $('#fuMonth').value || dayKey(Date.now()).slice(0, 7), [y, m] = mo.split('-').map(Number), n = new Date(y, m, 0).getDate(), st = fInit().date, days = [];
+        for (let d = 1; d <= n; d++) {
+            const k = mo + '-' + pad(d);
+            if (k >= st)
+                days.push(k);
+        }
+        if (!days.length) {
+            toast('Ez a hónap a kezdő nap előtti');
+            return;
+        }
+        printSheets('Üzemanyag napi lapok ' + mo, days);
+    });
     $('#fuPrint').addEventListener('click', () => { const day = $('#fuDay').value || dayKey(Date.now()); printSheets('Üzemanyag napi lap ' + day, [day]); });
     $('#fuMPrint').addEventListener('click', () => { const { mo, f } = fuMonthData(), h = fuMonthHtml(), I = fInit(); printHtml('Üzemanyag havi összesítő ' + mo, '<h1>Üzemanyag havi összesítő – ' + esc(fName(f)) + ' – ' + esc(mo.replace('-', '.')) + '.</h1><p>' + esc(I.company) + '</p>' + h.sum.replace(/class="tiles"[^>]*>/, 'style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0">').replace(/class="tile[^"]*"/g, 'style="border:1px solid #888;padding:6px 10px"') + h.tbl); });
     $('#fuList').addEventListener('click', e => {
