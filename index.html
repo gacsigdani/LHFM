@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reptéri adminisztráció</title>
-<script>window.addEventListener('error', function (e) { var m = document.getElementById('mode'); if (m)
-    m.textContent = 'Hiba az oldal betöltésekor: ' + (e.message || 'ismeretlen hiba') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '') + ' – frissítse a böngészőt, vagy jelezze a hibát.'; });
-window.addEventListener('unhandledrejection', function (e) { var m = document.getElementById('mode'); if (m && /betöltése/.test(m.textContent))
-    m.textContent = 'Hiba: ' + ((e.reason && e.reason.message) || e.reason); });
+<script>window.addEventListener('error', function (e) {
+    var m = document.getElementById('mode');
+    if (m)
+        m.textContent = 'Hiba az oldal betöltésekor: ' + (e.message || 'ismeretlen hiba') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '') + ' – frissítse a böngészőt, vagy jelezze a hibát.';
+});
+window.addEventListener('unhandledrejection', function (e) {
+    var m = document.getElementById('mode');
+    if (m && /betöltése/.test(m.textContent))
+        m.textContent = 'Hiba: ' + ((e.reason && e.reason.message) || e.reason);
+});
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -118,6 +124,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mcell{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.mcell b{font-family:'Barlow Condensed';font-size:20px;text-transform:capitalize}.mcell small{color:var(--mute);font-size:12px}.mcell.ok{border-left-color:var(--ok)}.mcell.due{border-left-color:var(--red)}.mcell.fut{opacity:.6}.olist{margin:0;padding-left:18px}
 .hcard.editing{border-top-color:var(--k)}.hcard.editing label:first-child{margin-top:0}
 body.viewer [data-edithg]{display:none!important}
+.pdfcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 16px}.pdfcols .chk{margin-top:8px}
 .tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #login{position:fixed;inset:0;z-index:100;background:var(--k);display:grid;place-items:center;padding:20px}#login .lbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:8px;padding:24px;border-top:8px solid var(--y)}#login .signrow{margin-bottom:12px}
 .tag.unpaid{background:var(--red);color:#fff;margin-top:4px}
@@ -191,6 +198,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <button type="button" id="allDays" class="sm">Minden nap</button>
     <button type="button" id="copyCsv" class="sm">CSV másolása</button>
     <button type="button" id="pdfBtn" class="sm pri">PDF nyomtatáshoz</button>
+  </div>
+  <div class="card" id="pdfPanel" hidden style="margin-bottom:14px">
+    <h3 style="margin:0 0 6px">Oszlopok a PDF-ben</h3>
+    <div class="pdfcols" id="pdfCols"></div>
+    <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="pri" id="pdfMake">PDF készítése</button><button type="button" id="pdfCancel">Mégse</button><button type="button" class="sm" id="pdfAll">Mind</button><span class="muted" id="pdfDayTxt"></span></p>
   </div>
   <div id="movList"></div>
 </section>
@@ -707,8 +719,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return;
         }
         const li = a => '<li><span><span class="reg">' + esc(a.id) + '</span> <span class="muted">' + esc(a.type) + ' · ' + esc(catName(a.cat)) + '</span></span>' + stBtn(a) + '</li>';
-        $('#hgList').innerHTML = groups.map(({ h, ac }) => { const p = h.cap ? Math.min(100, ac.length / h.cap * 100) : 0; if (h.id === hgEdit)
-            return '<div class="hcard editing"><label for="heName">Hangár neve</label><input id="heName" value="' + esc(h.name) + '"><label for="heCap">Férőhely (gép)</label><input id="heCap" type="number" min="1" value="' + esc(h.cap) + '">' + (ac.length > (+h.cap || 0) ? '' : '') + '<p class="muted" style="margin:8px 0 0">Jelenleg ' + ac.length + ' gép van ebben a hangárban.</p><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm pri" type="button" data-hgsave="' + esc(h.id) + '">Mentés</button><button class="sm" type="button" data-hgcancel="1">Mégse</button></p></div>'; return '<div class="hcard"><h3>' + esc(h.name) + '</h3><div class="muted">' + ac.length + ' / ' + esc(h.cap) + ' férőhely · ' + ac.filter(onField).length + ' gép bent</div><div class="meter' + (ac.length >= h.cap ? ' full' : '') + '"><i style="width:' + p + '%"></i></div><ul>' + (ac.map(li).join('') || '<li class="muted">Üres</li>') + '</ul><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm" type="button" data-edithg="' + esc(h.id) + '">Szerkesztés</button><button class="sm del" type="button" data-delhg="' + esc(h.id) + '">Hangár törlése</button></p></div>'; }).join('') +
+        $('#hgList').innerHTML = groups.map(({ h, ac }) => {
+            const p = h.cap ? Math.min(100, ac.length / h.cap * 100) : 0;
+            if (h.id === hgEdit)
+                return '<div class="hcard editing"><label for="heName">Hangár neve</label><input id="heName" value="' + esc(h.name) + '"><label for="heCap">Férőhely (gép)</label><input id="heCap" type="number" min="1" value="' + esc(h.cap) + '">' + (ac.length > (+h.cap || 0) ? '' : '') + '<p class="muted" style="margin:8px 0 0">Jelenleg ' + ac.length + ' gép van ebben a hangárban.</p><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm pri" type="button" data-hgsave="' + esc(h.id) + '">Mentés</button><button class="sm" type="button" data-hgcancel="1">Mégse</button></p></div>';
+            return '<div class="hcard"><h3>' + esc(h.name) + '</h3><div class="muted">' + ac.length + ' / ' + esc(h.cap) + ' férőhely · ' + ac.filter(onField).length + ' gép bent</div><div class="meter' + (ac.length >= h.cap ? ' full' : '') + '"><i style="width:' + p + '%"></i></div><ul>' + (ac.map(li).join('') || '<li class="muted">Üres</li>') + '</ul><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sm" type="button" data-edithg="' + esc(h.id) + '">Szerkesztés</button><button class="sm del" type="button" data-delhg="' + esc(h.id) + '">Hangár törlése</button></p></div>';
+        }).join('') +
             (loose.length ? '<div class="hcard" style="border-top-color:var(--k)"><h3>Kültéri / nincs hangár</h3><div class="muted">' + loose.length + ' helyi gép</div><ul style="margin-top:10px">' + loose.map(li).join('') + '</ul></div>' : '');
     }
     function renderCfg() {
@@ -900,6 +916,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
             pdfLib = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')).then(() => window.pdfMake).catch(e => { pdfLib = null; throw e; });
         return pdfLib;
     }
+    const PDFC = [{ k: 'nr', l: 'Sorszám (#)', w: 18 }, { k: 'reg', l: 'Lajstromjel', w: 70 }, { k: 'type', l: 'Típus', w: 50 }, { k: 'origin', l: 'Honnan', w: 52 }, { k: 'land', l: 'Leszállás ideje', w: 46 }, { k: 'dep', l: 'Indulás ideje', w: 50 }, { k: 'dest', l: 'Hova', w: 62 }, { k: 'fstg', l: 'Full Stop / T&G', w: 48 }, { k: 'pob', l: 'Személy', w: 36 }, { k: 'cash', l: 'Készpénz', w: 56 }, { k: 'card', l: 'Kártya', w: 56 }, { k: 'remarks', l: 'Megjegyzés', w: '*' }];
+    function pdfSel() { let o = null; try {
+        o = JSON.parse(localStorage.getItem('pdfCols') || 'null');
+    }
+    catch (e) { } const r = {}; PDFC.forEach(c => { r[c.k] = o && typeof o[c.k] === 'boolean' ? o[c.k] : true; }); return r; }
+    function drawPdfCols() { const sel = pdfSel(); $('#pdfCols').innerHTML = PDFC.map(c => '<label class="chk"><input type="checkbox" data-pc="' + c.k + '"' + (sel[c.k] ? ' checked' : '') + '> ' + esc(c.l) + '</label>').join(''); }
+    function readPdfCols() { const o = {}; document.querySelectorAll('[data-pc]').forEach(x => { o[x.dataset.pc] = x.checked; }); try {
+        localStorage.setItem('pdfCols', JSON.stringify(o));
+    }
+    catch (e) { } return o; }
+    $('#pdfAll').addEventListener('click', () => { document.querySelectorAll('[data-pc]').forEach(x => { x.checked = true; }); });
+    $('#pdfCancel').addEventListener('click', () => { $('#pdfPanel').hidden = true; });
     function buildDoc(day) {
         const list = S.movements.map(nm).filter(m => m.date === day).sort((a, b) => a.ts - b.ts);
         const T = { cashE: 0, cashH: 0, cardE: 0, cardH: 0 };
@@ -912,21 +940,40 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const rows = list.map((m, i) => { var _a, _b, _c, _d, _e; return [i + 1 + '.', m.reg, m.type || '', m.origin || '', m.land || '', m.dep || '', m.dest || '', ((_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0)) + ((_b = m.tg) !== null && _b !== void 0 ? _b : 0) ? ((_c = m.fs) !== null && _c !== void 0 ? _c : (m.land ? 1 : 0)) + ' / ' + ((_d = m.tg) !== null && _d !== void 0 ? _d : 0) : '', (_e = m.pob) !== null && _e !== void 0 ? _e : '', cash(m), card(m), [m.note, m.pkg ? 'csomag' : '', (m.fee || m.feeEur) && !m.paid ? 'FIZETETLEN ' + eu(m.feeEur) : ''].filter(Boolean).join(' · ')].map(v => ({ text: String(v), fontSize: 9 })); });
         for (let i = rows.length; i < 20; i++)
             rows.push([{ text: i + 1 + '.', fontSize: 9 }, '', '', '', '', '', '', '', '', '', '', '']);
+        const sel = pdfSel(), keep = PDFC.map((c, i) => sel[c.k] ? i : -1).filter(i => i >= 0);
+        const fhead = keep.map(i => head[i]), frows = rows.map(r => keep.map(i => r[i]));
+        let widths = keep.map(i => PDFC[i].w);
+        if (widths.indexOf('*') < 0 && widths.length) {
+            let mi = 0;
+            widths.forEach((w, i) => { if (w > widths[mi])
+                mi = i; });
+            widths[mi] = '*';
+        }
+        const showFee = sel.cash || sel.card;
         const c = S.cfg;
         return { pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [28, 28, 28, 28], defaultStyle: { font: 'Roboto', fontSize: 9 },
             content: [
                 { columns: [{ text: [{ text: 'Date: ', bold: true, fontSize: 16 }, { text: day.replace(/-/g, '.') + '.', fontSize: 16 }] }, { text: (c.name || '') + ' (' + (c.icao || '') + ')\nTraffic list', alignment: 'right', fontSize: 10, color: '#444' }] },
-                { text: 'Landing fee', alignment: 'right', margin: [0, 6, 150, 2], bold: true, fontSize: 9 },
-                { table: { headerRows: 1, widths: [18, 70, 50, 52, 46, 50, 62, 48, 36, 56, 56, '*'], heights: r => r === 0 ? 24 : 17, body: [head, ...rows] }, layout: { hLineColor: '#999', vLineColor: '#999', hLineWidth: () => 0.5, vLineWidth: () => 0.5, fillColor: r => r === 0 ? '#f1f1f1' : null } },
+                showFee ? { text: 'Landing fee', alignment: 'right', margin: [0, 6, sel.remarks ? 150 : 20, 2], bold: true, fontSize: 9 } : { text: '', margin: [0, 6, 0, 0] },
+                { table: { headerRows: 1, widths, heights: r => r === 0 ? 24 : 17, body: [fhead, ...frows] }, layout: { hLineColor: '#999', vLineColor: '#999', hLineWidth: () => 0.5, vLineWidth: () => 0.5, fillColor: r => r === 0 ? '#f1f1f1' : null } },
                 { columns: [{ width: '*', text: 'Rögzített gépek: ' + list.length + '   ·   Nyomtatva: ' + new Date().toLocaleString('hu-HU'), fontSize: 8, color: '#666', margin: [0, 14, 0, 0] },
-                        { width: 300, margin: [0, 8, 0, 0], table: { widths: [40, '*', '*'], body: [[{ text: '', border: [true, true, false, true] }, { text: 'Total cash', bold: true, alignment: 'center', border: [false, true, false, true] }, { text: 'Total card', bold: true, alignment: 'center', border: [false, true, true, true] }],
+                        showFee ? { width: 300, margin: [0, 8, 0, 0], table: { widths: [40, '*', '*'], body: [[{ text: '', border: [true, true, false, true] }, { text: 'Total cash', bold: true, alignment: 'center', border: [false, true, false, true] }, { text: 'Total card', bold: true, alignment: 'center', border: [false, true, true, true] }],
                                     [{ text: '€', border: [true, true, false, true] }, { text: eu(T.cashE), alignment: 'right', bold: true, border: [false, true, false, true] }, { text: eu(T.cardE), alignment: 'right', bold: true, border: [false, true, true, true] }],
                                     [{ text: 'Ft', border: [true, true, false, true] }, { text: ft(T.cashH), alignment: 'right', bold: true, border: [false, true, false, true] }, { text: ft(T.cardH), alignment: 'right', bold: true, border: [false, true, true, true] }]] },
-                            layout: { hLineColor: () => '#e8412c', vLineColor: () => '#e8412c', hLineWidth: () => 1.5, vLineWidth: () => 1.5, paddingTop: () => 6, paddingBottom: () => 6 } }] }
+                            layout: { hLineColor: () => '#e8412c', vLineColor: () => '#e8412c', hLineWidth: () => 1.5, vLineWidth: () => 1.5, paddingTop: () => 6, paddingBottom: () => 6 } } : { width: 0, text: '' }] }
             ] };
     }
-    $('#pdfBtn').addEventListener('click', async () => {
-        const day = $('#fDay').value || dayKey(Date.now()), btn = $('#pdfBtn');
+    $('#pdfBtn').addEventListener('click', () => { const p = $('#pdfPanel'); if (!p.hidden) {
+        p.hidden = true;
+        return;
+    } drawPdfCols(); $('#pdfDayTxt').textContent = 'Nap: ' + ($('#fDay').value || dayKey(Date.now())).replace(/-/g, '.') + '.'; p.hidden = false; });
+    $('#pdfMake').addEventListener('click', async () => {
+        const o = readPdfCols();
+        if (!Object.keys(o).some(k => o[k])) {
+            toast('Válasszon legalább egy oszlopot');
+            return;
+        }
+        const day = $('#fDay').value || dayKey(Date.now()), btn = $('#pdfMake');
         btn.disabled = true;
         btn.textContent = 'PDF készül…';
         try {
@@ -955,7 +1002,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             toast('A PDF-készítő nem töltődött be – próbálja újra');
         }
         btn.disabled = false;
-        btn.textContent = 'PDF nyomtatáshoz';
+        btn.textContent = 'PDF készítése';
+        $('#pdfPanel').hidden = true;
     });
     /* aircraft form */
     function setAcCats() {
@@ -1160,21 +1208,27 @@ td.n,th.n{text-align:right;white-space:nowrap}
         hgEdit = null;
         if (document.activeElement)
             document.activeElement.blur();
-        save('hangars', id, Object.assign({}, h, { name, cap, id: undefined })).then(() => { if (n > cap)
-            toast('Mentve – figyelem: ' + n + ' gép van benne, több mint a férőhely');
-        else
-            toast('Hangár mentve'); });
+        save('hangars', id, Object.assign({}, h, { name, cap, id: undefined })).then(() => {
+            if (n > cap)
+                toast('Mentve – figyelem: ' + n + ' gép van benne, több mint a férőhely');
+            else
+                toast('Hangár mentve');
+        });
         renderHangars();
     }
-    $('#hgList').addEventListener('keydown', e => { if (!e.target.closest('.hcard.editing'))
-        return; if (e.key === 'Enter') {
-        e.preventDefault();
-        saveHg(hgEdit);
-    } if (e.key === 'Escape') {
-        hgEdit = null;
-        e.target.blur();
-        renderHangars();
-    } });
+    $('#hgList').addEventListener('keydown', e => {
+        if (!e.target.closest('.hcard.editing'))
+            return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            saveHg(hgEdit);
+        }
+        if (e.key === 'Escape') {
+            hgEdit = null;
+            e.target.blur();
+            renderHangars();
+        }
+    });
     $('#hgList').addEventListener('click', e => {
         const tg = e.target.closest('[data-toggleon]');
         if (tg) {
