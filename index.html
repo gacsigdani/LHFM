@@ -380,7 +380,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <input type="radio" name="fu" id="fuA" value="avgas" checked><label for="fuA">Avgas</label>
       </div>
       <label for="fuKind">Mozgás típusa</label><select id="fuKind" required></select>
-      <label for="fuQty" id="fuQtyLbl">Mennyiség (liter)</label><input id="fuQty" type="number" min="0.01" step="0.01" required inputmode="decimal">
+      <label for="fuQty" id="fuQtyLbl">Mennyiség (liter)</label><input id="fuQty" type="text" required inputmode="decimal" autocomplete="off">
       <div id="fuInW">
         <label for="fuSup">Szállító / átadó megnevezése</label><input id="fuSup">
         <div class="row"><div><label for="fuLic">Engedély száma</label><input id="fuLic"></div><div><label for="fuSite">Telephelye</label><input id="fuSite"></div></div>
@@ -1819,6 +1819,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#fuInfo').textContent = fName(f) + ' · ' + fKindName(k) + ' · a nap végi készlet utána: ' + lit(after) + ' l' + (after < 0 ? ' – FIGYELEM: negatív készlet!' : '');
     }
     function resetFu() { fuEdit = null; $('#fuForm').reset(); fuKinds(); $('#fuKind').value = 'ertekesites'; $('#fuDate').value = $('#fuDay').value || dayKey(Date.now()); $('#fuTime').value = hm(Date.now()); $('#fuTitle').textContent = 'Üzemanyag-mozgás rögzítése'; $('#fuSubmit').textContent = 'Rögzítés'; $('#fuCancel').hidden = true; updFu(); }
+    $('#fuQty').addEventListener('input', () => {
+        const el = $('#fuQty'), cnt = $('#fuKind').value === 'counter';
+        let v = el.value.replace(/,/g, '.').replace(cnt ? /[^0-9]/g : /[^0-9.]/g, '');
+        const i = v.indexOf('.');
+        if (i >= 0)
+            v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 2);
+        if (v !== el.value)
+            el.value = v;
+    });
     ['#fuKind', '#fuQty', '#fuDate', '#fuE', '#fuK', '#fuA'].forEach(x => $(x).addEventListener('input', updFu));
     $('#fuCancel').addEventListener('click', resetFu);
     $('#fuForm').addEventListener('submit', async (e) => {
