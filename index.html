@@ -362,7 +362,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
     return t;
 };
-{
+(function () {
     const $ = s => document.querySelector(s);
     const esc = v => String(v !== null && v !== void 0 ? v : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ft = n => Math.round(n || 0).toLocaleString('hu-HU') + ' Ft';
@@ -1492,7 +1492,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         sb.auth.onAuthStateChange((ev, ses) => { if (ev === 'SIGNED_OUT')
             location.reload(); });
     })();
-}
+})();
 </script>
 </body>
 </html>
