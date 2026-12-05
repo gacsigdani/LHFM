@@ -67,7 +67,7 @@ nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
 .calcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:end}.calcgrid .feebox{margin:0}@media(max-width:700px){.calcgrid{grid-template-columns:minmax(0,1fr)}}
 .tgrid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:24px}.tgrid3 h3{margin:0 0 8px}.tgrid3 .wide{grid-column:1/-1}
 #v-dijak .grid2{grid-template-columns:minmax(0,340px) minmax(0,1fr)}@media(max-width:900px){#v-dijak .grid2{grid-template-columns:minmax(0,1fr)}}
-body.viewer [data-editfu],body.viewer [data-delfu],body.viewer #fiSave,body.viewer form.card:not(#cfgForm),body.viewer #feeLocked button,body.viewer [data-delmov],body.viewer [data-editmov],body.viewer .depin,body.viewer [data-delac],body.viewer [data-editac],body.viewer [data-delhg],body.viewer #hgForm,body.viewer [data-delpk],body.viewer [data-delst],body.viewer [data-tpay],body.viewer [data-tunpay],body.viewer #cfgForm button[type=submit]{display:none!important}
+body.viewer [data-editfu],body.viewer [data-delfu],body.viewer #fiSave,body.viewer #fiEdit,body.viewer form.card:not(#cfgForm),body.viewer #feeLocked button,body.viewer [data-delmov],body.viewer [data-editmov],body.viewer .depin,body.viewer [data-delac],body.viewer [data-editac],body.viewer [data-delhg],body.viewer #hgForm,body.viewer [data-delpk],body.viewer [data-delst],body.viewer [data-tpay],body.viewer [data-tunpay],body.viewer #cfgForm button[type=submit]{display:none!important}
 body.viewer .log input[type=checkbox],body.viewer #movList input,body.viewer #pkList input,body.viewer #stList input,body.viewer #acProfile input,body.viewer [data-toggleon]{pointer-events:none;opacity:.6}body.viewer #cfgForm input{pointer-events:none}
 body.viewer .grid2{grid-template-columns:minmax(0,1fr)!important}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:4px;border:2px solid var(--y);background:var(--y);color:var(--k);font-weight:600;cursor:pointer;margin:0;font-size:16px}
@@ -414,7 +414,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <p class="muted" style="margin:0 0 10px">A nyilvántartás ettől a naptól számol: a megadott nyitókészletből és számlálóállásból indul, és minden rögzített mozgást hozzáad vagy levon.</p>
     <div class="row"><div><label for="fiDate">Kezdő nap</label><input id="fiDate" type="date"></div><div><label for="fiCo">Fejléc (cég, cím)</label><input id="fiCo"></div></div>
     <div id="fiRows"></div>
-    <p style="margin:14px 0 0"><button type="button" class="pri" id="fiSave">Kezdő adatok mentése</button></p>
+    <p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="fiEdit" hidden>Módosítás</button><button type="button" class="pri" id="fiSave" hidden>Kezdő adatok mentése</button><button type="button" id="fiCancel" hidden>Mégse</button></p>
   </div>
 </section>
 
@@ -1942,14 +1942,24 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const items = S.fuel.filter(x => x.date === day).sort((a, b) => String(a.time).localeCompare(String(b.time)));
         $('#fuList').innerHTML = items.length ? '<div class="scroll dsk"><table class="stack"><thead><tr><th>Idő</th><th>Üzemanyag</th><th>Mozgás</th><th class="n">Liter</th><th>Szállító / partner</th><th>Rögzítette</th><th></th></tr></thead><tbody>' + items.map(x => { const inc = fIsInc(x.kind), ctr = x.kind === 'counter', may = fAllowed(x.kind) && (!ctr || isOwner()); return '<tr><td>' + esc(x.time || '') + '</td><td>' + esc(fName(x.fuel)) + '</td><td>' + esc(fKindName(x.kind)) + '</td><td class="n" style="color:' + (inc ? 'var(--ok)' : 'inherit') + '"><b>' + (ctr ? 'számláló: ' + cnt(x.qty) : (inc ? '+' : '−') + lit(x.qty)) + '</b></td><td>' + esc(inc ? [x.supplier, x.license, x.site, x.doc].filter(Boolean).join(' · ') : x.reg || '') + '</td><td class="muted">' + esc(x.by || '') + '</td><td style="white-space:nowrap">' + (may ? '<button class="sm" type="button" data-editfu="' + esc(x.id) + '">Szerk.</button> <button class="sm del" type="button" data-delfu="' + esc(x.id) + '">Törlés</button>' : '<span class="muted">csak tulajdonos</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' + fuLogMob(items) : '<div class="empty">Ezen a napon nincs rögzített üzemanyag-mozgás.</div>';
         renderFuelMonth();
-        if (document.activeElement && $('#fuInitCard').contains(document.activeElement))
+        if (fiEditing && isOwner())
             return;
+        fiEditing = false;
         $('#fiDate').value = I.date;
         $('#fiCo').value = I.company;
         $('#fiRows').innerHTML = '<div class="scroll"><table><thead><tr><th>Üzemanyag</th><th>Nyitókészlet (liter)</th><th>Számláló kezdő állása</th></tr></thead><tbody>' + FUELS.map(([f, , n]) => '<tr><td>' + esc(n) + '</td><td><input type="number" step="0.01" data-fis="' + f + '" value="' + esc(I[f].stock) + '" aria-label="' + esc(n) + ' nyitókészlet"></td><td><input type="number" step="0.01" data-fic="' + f + '" value="' + esc(I[f].counter) + '" aria-label="' + esc(n) + ' számláló"></td></tr>').join('') + '</tbody></table></div>';
-        $('#fiSave').hidden = !isOwner();
-        $('#fuInitCard').querySelectorAll('input').forEach(i => { i.disabled = !isOwner(); });
+        fiMode();
     }
+    let fiEditing = false;
+    function fiMode() {
+        const ed = fiEditing && isOwner();
+        $('#fiEdit').hidden = ed || !isOwner();
+        $('#fiSave').hidden = $('#fiCancel').hidden = !ed;
+        $('#fuInitCard').querySelectorAll('input').forEach(i => { i.disabled = !ed; });
+    }
+    $('#fiEdit').addEventListener('click', () => { if (!isOwner())
+        return; fiEditing = true; fiMode(); $('#fiDate').focus(); });
+    $('#fiCancel').addEventListener('click', () => { fiEditing = false; renderFuel(); });
     function fuMobHtml(day) {
         const D = fuelDay(day), dd = (l, v, c) => '<dt' + (c ? ' class="' + c + '"' : '') + '>' + l + '</dt><dd' + (c ? ' class="' + c + '"' : '') + '>' + v + '</dd>';
         let h = '<div class="fucards">' + FUELS.map(([f, n]) => {
@@ -1957,10 +1967,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
             if (r.open == null)
                 return '<div class="fucard"><h3>' + esc(n) + '</h3><span class="muted">a kezdő nap előtt</span></div>';
             let x = dd('Nyitókészlet', lit(r.open) + ' l', 'hl');
-            FINC.forEach(k => { if (r.inc[k[0]])
-                x += dd(esc(k[1]), '+' + lit(r.inc[k[0]]) + ' l', 'ok'); });
-            FDEC.forEach(k => { if (r.dec[k[0]])
-                x += dd(esc(k[1]), '−' + lit(r.dec[k[0]]) + ' l'); });
+            FINC.forEach(k => {
+                if (r.inc[k[0]])
+                    x += dd(esc(k[1]), '+' + lit(r.inc[k[0]]) + ' l', 'ok');
+            });
+            FDEC.forEach(k => {
+                if (r.dec[k[0]])
+                    x += dd(esc(k[1]), '−' + lit(r.dec[k[0]]) + ' l');
+            });
             if (!r.incT && !r.decT)
                 x += dd('Mozgás', '<span class="muted">nincs</span>');
             x += dd('Számláló', cnt(r.cStart) + (r.cEnd !== r.cStart ? ' → ' + cnt(r.cEnd) : ''));
@@ -2098,7 +2112,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
         FUELS.forEach(([f]) => { o[f] = { stock: +($('[data-fis="' + f + '"]').value) || 0, counter: +($('[data-fic="' + f + '"]').value) || 0 }; });
         if (document.activeElement)
             document.activeElement.blur();
+        fiEditing = false;
         save('config', 'fuel', o);
+        fiMode();
         toast('Kezdő adatok mentve');
     });
     /* revenue */
