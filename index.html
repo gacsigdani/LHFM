@@ -301,10 +301,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div id="rMonW"><label for="rMonth">Hónap</label><input id="rMonth" type="month"></div>
     <div id="rYearW" hidden><label for="rYear">Év</label><input id="rYear" type="number" min="2000" max="2100"></div>
   </div>
-  <div class="tiles" id="rTiles"></div>
-  <div class="card" style="margin-top:16px"><h3 id="rChartT">Bevétel</h3><div class="legend"><span><i class="lg1"></i>Leszállási díj</span><span><i class="lg2"></i>Leszállási csomag</span><span><i class="lg3"></i>Tárolás</span></div><div class="scroll"><div class="chart" id="rChart"></div></div></div>
+  <div class="tiles" id="rTiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+  <div class="card" style="margin-top:16px"><h3 id="rChartT">Bevétel</h3><div class="legend"><span><i class="lg1"></i>Leszállási díj</span><span><i class="lg2"></i>Leszállási csomag</span></div><div class="scroll"><div class="chart" id="rChart"></div></div></div>
   <div id="rTable" style="margin-top:16px"></div>
-  <p class="note">Minden összeg bruttó (a tárolásnál a nettó díj + 27% ÁFA). A leszállási díj a mozgás napjára, a csomag az eladás napjára, a tárolás a kezdő napjára számít. A forintos összeg a rögzítéskori árfolyammal van elmentve.</p>
+  <p class="note">Minden összeg bruttó. A bevételek a leszállási díjakat és a leszállási csomagokat tartalmazzák, a tárolási díjakat nem. A leszállási díj a mozgás napjára, a csomag az eladás napjára számít. A forintos összeg a rögzítéskori árfolyammal van elmentve.</p>
   <div class="grid2" style="margin-top:28px">
     <form class="card" id="stForm" autocomplete="off">
       <h2>Tárolási díj rögzítése</h2>
@@ -2260,6 +2260,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             agg[b.k] = { land: 0, pkg: 0, st: 0, landE: 0, pkgE: 0, stE: 0 };
         const T = { land: 0, pkg: 0, st: 0, landE: 0, pkgE: 0, stE: 0, un: 0, unE: 0 };
         for (const x of revItems()) {
+            if (x.k === 'st')
+                continue;
             const k = B.keyOf(x.d);
             if (!k || !agg[k])
                 continue;
@@ -2274,13 +2276,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         const tot = T.land + T.pkg + T.st, totE = T.landE + T.pkgE + T.stE;
         const tile = (l, h, e, c) => '<div class="tile' + (c ? ' ' + c : '') + '"><span>' + l + '</span><b>' + ft(h) + '</b><small>' + eu(r2(e)) + '</small></div>';
-        $('#rTiles').innerHTML = tile('Leszállási díjak', T.land, T.landE) + tile('Leszállási csomagok', T.pkg, T.pkgE) + tile('Tárolás', T.st, T.stE) + tile('Összesen', tot, totE, 'sum') + '<p class="muted" style="grid-column:1/-1;margin:0">' + B.title + (T.un ? ' · ebből fizetetlen: <b style="color:var(--red)">' + ft(T.un) + ' / ' + eu(r2(T.unE)) + '</b>' : ' · minden tétel fizetve') + '</p>';
+        $('#rTiles').innerHTML = tile('Leszállási díjak', T.land, T.landE) + tile('Leszállási csomagok', T.pkg, T.pkgE) + tile('Összesen', tot, totE, 'sum') + '<p class="muted" style="grid-column:1/-1;margin:0">' + B.title + (T.un ? ' · ebből fizetetlen: <b style="color:var(--red)">' + ft(T.un) + ' / ' + eu(r2(T.unE)) + '</b>' : ' · minden tétel fizetve') + '</p>';
         $('#rChartT').textContent = 'Bevétel – ' + B.title;
         const mx = Math.max(1, ...B.list.map(b => { const a = agg[b.k]; return a.land + a.pkg + a.st; }));
         $('#rChart').innerHTML = B.list.map(b => { const a = agg[b.k], s = a.land + a.pkg + a.st, hp = v => (v / mx * 100).toFixed(2) + '%'; return '<div class="col" title="' + esc(b.long + ': ' + ft(s)) + '"><div class="stack"><i class="s3" style="height:' + hp(a.st) + '"></i><i class="s2" style="height:' + hp(a.pkg) + '"></i><i class="s1" style="height:' + hp(a.land) + '"></i></div><span>' + esc(b.lab) + '</span></div>'; }).join('');
         $('#rChart').style.minWidth = (B.list.length * (md === 'week' ? 16 : 24)) + 'px';
         const rows = B.list.filter(b => { const a = agg[b.k]; return a.land + a.pkg + a.st > 0; });
-        $('#rTable').innerHTML = rows.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Időszak</th><th class="n">Leszállási díj</th><th class="n">Leszállási csomag</th><th class="n">Tárolás</th><th class="n">Összesen</th></tr></thead><tbody>' + rows.map(b => { const a = agg[b.k], c = (h, e) => h || e ? ft(h) + '<br><span class="muted">' + eu(r2(e)) + '</span>' : '–'; return '<tr><td>' + esc(b.long) + '</td><td class="n">' + c(a.land, a.landE) + '</td><td class="n">' + c(a.pkg, a.pkgE) + '</td><td class="n">' + c(a.st, a.stE) + '</td><td class="n"><b>' + ft(a.land + a.pkg + a.st) + '</b><br><span class="muted">' + eu(r2(a.landE + a.pkgE + a.stE)) + '</span></td></tr>'; }).join('') + '<tr class="totrow"><td>Összesen</td><td class="n">' + ft(T.land) + '</td><td class="n">' + ft(T.pkg) + '</td><td class="n">' + ft(T.st) + '</td><td class="n">' + ft(tot) + '<br><span class="muted">' + eu(r2(totE)) + '</span></td></tr></tbody></table></div>' : '<div class="empty">Ebben az időszakban nincs rögzített bevétel.</div>';
+        $('#rTable').innerHTML = rows.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Időszak</th><th class="n">Leszállási díj</th><th class="n">Leszállási csomag</th><th class="n">Összesen</th></tr></thead><tbody>' + rows.map(b => { const a = agg[b.k], c = (h, e) => h || e ? ft(h) + '<br><span class="muted">' + eu(r2(e)) + '</span>' : '–'; return '<tr><td>' + esc(b.long) + '</td><td class="n">' + c(a.land, a.landE) + '</td><td class="n">' + c(a.pkg, a.pkgE) + '</td><td class="n"><b>' + ft(a.land + a.pkg + a.st) + '</b><br><span class="muted">' + eu(r2(a.landE + a.pkgE + a.stE)) + '</span></td></tr>'; }).join('') + '<tr class="totrow"><td>Összesen</td><td class="n">' + ft(T.land) + '</td><td class="n">' + ft(T.pkg) + '</td><td class="n">' + ft(tot) + '<br><span class="muted">' + eu(r2(totE)) + '</span></td></tr></tbody></table></div>' : '<div class="empty">Ebben az időszakban nincs rögzített bevétel.</div>';
         renderStList(B);
     }
     ['#rmD', '#rmW', '#rmM', '#rMonth', '#rYear'].forEach(x => $(x).addEventListener('input', renderRev));
