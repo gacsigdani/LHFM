@@ -2062,27 +2062,40 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     const SHEET_CSS = '@page{size:A4 portrait;margin:19mm 6mm 19mm 6mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}.sheet{width:182mm;margin:0 auto;page-break-after:always}.sheet:last-child{page-break-after:auto}p.c{text-align:center;font-size:11pt;margin:0;height:30px;display:flex;align-items:center;justify-content:center}p.w{height:47px;padding:0 20px}table{border-collapse:collapse;width:100%;table-layout:fixed}td{border:1px solid #000;font-size:11pt;text-align:center;vertical-align:middle;height:41px;padding:0 4px}tr.tall td{height:64px}td.v{font-size:14pt}td.v.s{font-size:8pt;line-height:1.25}td.g{background:#d9d9d9;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.fh{font-size:11pt;line-height:1.2}tr.hd td{border:0;height:30px}tr.hd td.co{border-bottom:1px solid #000}tr.hd td.dl{text-align:right}tr.hd td.dv{background:#d9d9d9;text-align:right;-webkit-print-color-adjust:exact;print-color-adjust:exact}';
     function printSheets(title, days) {
-        ['fuPrintArea', 'fuPrintCss'].forEach(id => { const o = document.getElementById(id); if (o)
-            o.remove(); });
+        ['fuPrintArea', 'fuPrintCss'].forEach(id => {
+            const o = document.getElementById(id);
+            if (o)
+                o.remove();
+        });
         const sc = SHEET_CSS.replace(/(^|})\s*([^@{}][^{}]*)\{/g, (m, a, sel) => a + sel.split(',').map(x => x.trim() === 'body' ? '#fuPrintArea' : '#fuPrintArea ' + x.trim()).join(',') + '{');
         const st = document.createElement('style');
         st.id = 'fuPrintCss';
-        st.textContent = '#fuPrintArea{display:none}@media print{body>*:not(#fuPrintArea){display:none!important}html,body{background:#fff!important;margin:0!important;padding:0!important;min-width:0!important}#fuPrintArea{display:block!important;background:#fff;color:#000}#fuPrintArea *{all:revert}}' + sc;
+        st.textContent = '#fuPrintArea{display:none}@media print{body>*:not(#fuPrintArea){display:none!important}html,body{background:#fff!important;margin:0!important;padding:0!important;min-width:0!important}#fuPrintArea{display:block!important;background:#fff;color:#000}#fuPrintArea *{all:revert}#fuPrintArea.fit .sheet{zoom:.8}}' + sc;
         const d = document.createElement('div');
         d.id = 'fuPrintArea';
+        if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900)
+            d.className = 'fit';
         d.innerHTML = days.map(fuSheetHtml).join('');
         document.head.appendChild(st);
         document.body.appendChild(d);
         const old = document.title;
         document.title = title;
         let done = false;
-        const fin = () => { if (done)
-            return; done = true; document.title = old; st.remove(); d.remove(); };
+        const fin = () => {
+            if (done)
+                return;
+            done = true;
+            document.title = old;
+            st.remove();
+            d.remove();
+        };
         window.addEventListener('afterprint', () => setTimeout(fin, 500), { once: true });
-        setTimeout(() => { try {
-            window.print();
-        }
-        catch (e) { } }, 100);
+        setTimeout(() => {
+            try {
+                window.print();
+            }
+            catch (e) { }
+        }, 100);
         setTimeout(fin, 300000);
     }
     $('#fuMSheets').addEventListener('click', () => {
