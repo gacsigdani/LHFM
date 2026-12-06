@@ -2,15 +2,15 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LHFM Admin">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111111">
 <title>Reptéri adminisztráció</title>
 <script>window.addEventListener('error', function (e) {
     var m = document.getElementById('mode');
@@ -84,6 +84,19 @@ body.viewer .grid2{grid-template-columns:minmax(0,1fr)!important}
 .tab[aria-current=page]{background:var(--k);color:var(--y)}
 .tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mode{font-size:13px;color:#aaa;margin-top:10px}
+</style>
+<style id="iosapp">
+/* iPhone / telepített app: notch, home-csík, nincs automatikus nagyítás */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+header.band{padding-top:calc(clamp(18px,3vw,36px) + env(safe-area-inset-top,0px))}
+.band,nav .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+nav{top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#111;z-index:6;pointer-events:none}
+main.band{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+#login{padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+@media print{body::before{display:none}}
 </style>
 <header class="band"><div class="wrap">
   <div class="toprow"><img src="/logo-light.png" class="hlogo" alt="Meidl Airport Kft." width="183" height="48">
@@ -2607,6 +2620,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
         });
     })();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>
