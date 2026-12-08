@@ -2410,12 +2410,70 @@ td.n,th.n{text-align:right;white-space:nowrap}
         rows.forEach(applyRec);
         render();
     }
-    function showLogin(msg) { $('#login').hidden = false; $('#lErr').textContent = msg || ''; $('#lErr').hidden = !msg; setTimeout(() => $('#lEmail').focus(), 50); }
+    const IDLE_MS = 3 * 3600 * 1000, IDLE_KEY = 'lhfm-last-activity';
+    let idleLast = 0, idleTimer = null;
+    function lsGet(k) { try {
+        return localStorage.getItem(k);
+    }
+    catch (e) {
+        return null;
+    } }
+    function lsSet(k, v) { try {
+        v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    }
+    catch (e) { } }
+    function touchAct(force) {
+        const n = Date.now();
+        if (!force && n - idleLast < 30000)
+            return;
+        idleLast = n;
+        lsSet(IDLE_KEY, String(n));
+    }
+    function idleExpired() { const t = +lsGet(IDLE_KEY) || 0; return !!t && Date.now() - t > IDLE_MS; }
+    async function idleLogout() {
+        try {
+            sessionStorage.setItem('lhfm-idle', '1');
+        }
+        catch (e) { }
+        lsSet(IDLE_KEY, null);
+        try {
+            await sb.auth.signOut();
+        }
+        catch (e) { }
+        location.reload();
+    }
+    function idleCheck() { if (me && idleExpired())
+        idleLogout(); }
+    function startIdle() {
+        touchAct(true);
+        if (idleTimer)
+            return;
+        ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (!idleExpired())
+            touchAct(); }, { passive: true, capture: true }));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden)
+            idleCheck(); });
+        window.addEventListener('focus', idleCheck);
+        idleTimer = setInterval(idleCheck, 60000);
+    }
+    function showLogin(msg) {
+        try {
+            if (!msg && sessionStorage.getItem('lhfm-idle')) {
+                sessionStorage.removeItem('lhfm-idle');
+                msg = 'Biztonsági okból kijelentkeztettük, mert 3 órája nem használta a rendszert. Kérjük, lépjen be újra.';
+            }
+        }
+        catch (e) { }
+        $('#login').hidden = false;
+        $('#lErr').textContent = msg || '';
+        $('#lErr').hidden = !msg;
+        setTimeout(() => $('#lEmail').focus(), 50);
+    }
     async function startData(user) {
         if (started)
             return;
         started = true;
         me = user;
+        startIdle();
         $('#login').hidden = true;
         const rr = await sb.rpc('my_role');
         if (!rr.error && ROLES[rr.data])
@@ -2665,6 +2723,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             console.error(error);
             return;
         }
+        touchAct(true);
         startData(data.user);
     });
     (async () => {
@@ -2687,6 +2746,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
         S.cfg = Object.assign({}, DEF);
         render();
         const { data } = await sb.auth.getSession();
+        if (data && data.session && idleExpired()) {
+            await idleLogout();
+            return;
+        }
         if (data && data.session)
             startData(data.session.user);
         else
