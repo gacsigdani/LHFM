@@ -100,7 +100,7 @@ main.band{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 </style>
 <header class="band"><div class="wrap">
   <div class="toprow"><img src="/logo-light.png" class="hlogo" alt="Meidl Airport Kft." width="183" height="48">
-  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Kattintson a név módosításához"></button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
+  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Fiókom: név és jelszó módosítása"></button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
   <div class="signrow"><span class="sign sk" id="icaoSign">LHXX</span><span class="sign sy">← Érkezés · Indulás →</span></div>
   <p class="title" id="apName">Repülőtér – adminisztrációs rendszer</p>
   <div class="stats">
@@ -190,7 +190,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .meter.full i{background:var(--red)}
 .hcard ul{list-style:none;margin:0;padding:0}.hcard li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}.modal[hidden]{display:none!important}.mbox{background:var(--card,#fff);color:inherit;border-radius:8px;border-top:6px solid var(--y);padding:22px;width:100%;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,.35)}.mbox h2{margin:0 0 10px}.mbox .row1{display:flex;gap:8px}.mbox .row1 input{flex:1;min-width:0}.mbox .err{color:var(--red);font-weight:600;margin:10px 0 0}
+#toast{z-index:60;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
 </style>
 <main class="band"><div class="wrap">
 
@@ -451,6 +452,21 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <p style="margin:16px 0 0"><button class="pri" id="lBtn" type="submit">Belépés</button></p>
   </form>
   <div id="lSetup" hidden><p>Az oldal még nincs összekötve az adatbázissal.</p><p class="muted">Írja be a Supabase projekt címét és nyilvános (anon) kulcsát a <b>config.js</b> fájlba, majd töltse fel újra az oldalt. A részletek a TELEPITES.md leírásban vannak.</p></div>
+</div></div>
+<div id="acct" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="acctT">
+  <h2 id="acctT">Fiókom</h2>
+  <p class="muted" id="acctMail" style="margin:-6px 0 14px"></p>
+  <form id="acctName" autocomplete="off"><label for="acName">Név (ez jelenik meg a menüsorban)</label>
+    <div class="row1"><input id="acName" maxlength="60"><button type="submit">Név mentése</button></div></form>
+  <form id="acctPw" style="margin-top:22px"><h3 style="margin:0 0 6px">Jelszó módosítása</h3>
+    <input type="text" id="acUser" autocomplete="username" hidden>
+    <label for="acOld">Jelenlegi jelszó</label><input id="acOld" type="password" autocomplete="current-password" required>
+    <label for="acNew">Új jelszó <span class="muted">(legalább 8 karakter)</span></label><input id="acNew" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="acNew2">Új jelszó még egyszer</label><input id="acNew2" type="password" autocomplete="new-password" minlength="8" required>
+    <label class="chk"><input type="checkbox" id="acShow"> Jelszavak megjelenítése</label>
+    <p class="err" id="acErr" hidden></p>
+    <p style="margin:14px 0 0"><button class="pri" type="submit" id="acPwBtn">Jelszó módosítása</button></p></form>
+  <p style="margin:20px 0 0;text-align:right"><button type="button" id="acClose">Bezárás</button></p>
 </div></div>
 <div id="toast" role="status"></div>
 
@@ -2472,11 +2488,34 @@ td.n,th.n{text-align:right;white-space:nowrap}
         b.append(i, t);
         b.hidden = false;
     }
-    $('#userName').addEventListener('click', async () => {
-        const cur = uName(me), n = prompt('Az Ön neve (ez jelenik meg a menüsorban):', cur);
-        if (n === null)
-            return;
-        const { data, error } = await sb.auth.updateUser({ data: { name: n.trim() } });
+    function acctErr(t) { const e = $('#acErr'); e.textContent = t || ''; e.hidden = !t; }
+    function openAcct() {
+        $('#acName').value = uName(me) || '';
+        $('#acctMail').textContent = (me && me.email) || '';
+        $('#acUser').value = (me && me.email) || '';
+        $('#acctPw').reset();
+        $('#acShow').checked = false;
+        ['#acOld', '#acNew', '#acNew2'].forEach(x => { $(x).type = 'password'; });
+        acctErr('');
+        $('#acct').hidden = false;
+        setTimeout(() => $('#acName').focus(), 50);
+    }
+    function closeAcct() { $('#acct').hidden = true; $('#acctPw').reset(); acctErr(''); }
+    $('#userName').addEventListener('click', openAcct);
+    $('#acClose').addEventListener('click', closeAcct);
+    $('#acct').addEventListener('click', e => {
+        if (e.target === $('#acct'))
+            closeAcct();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !$('#acct').hidden)
+            closeAcct();
+    });
+    ['#acOld', '#acNew', '#acNew2'].forEach(x => $(x).addEventListener('input', () => acctErr('')));
+    $('#acShow').addEventListener('change', e => { ['#acOld', '#acNew', '#acNew2'].forEach(x => { $(x).type = e.target.checked ? 'text' : 'password'; }); });
+    $('#acctName').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { data, error } = await sb.auth.updateUser({ data: { name: $('#acName').value.trim() } });
         if (error) {
             toast('A név mentése nem sikerült');
             return;
@@ -2484,6 +2523,42 @@ td.n,th.n{text-align:right;white-space:nowrap}
         me = data.user;
         showUser(me);
         toast('Név mentve');
+    });
+    $('#acctPw').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        acctErr('');
+        const old = $('#acOld').value, n1 = $('#acNew').value, n2 = $('#acNew2').value;
+        if (n1.length < 8)
+            return acctErr('Az új jelszó legalább 8 karakter legyen.');
+        if (n1 !== n2)
+            return acctErr('A két új jelszó nem egyezik.');
+        if (n1 === old)
+            return acctErr('Az új jelszó nem lehet ugyanaz, mint a régi.');
+        const btn = $('#acPwBtn');
+        btn.disabled = true;
+        btn.textContent = 'Mentés…';
+        try {
+            const chk = await sb.auth.signInWithPassword({ email: me.email, password: old });
+            if (chk.error)
+                return acctErr('A jelenlegi jelszó hibás.');
+            const { error } = await sb.auth.updateUser({ password: n1 });
+            if (error) {
+                const m = String(error.message || ''), c = String(error.code || '');
+                return acctErr(c === 'same_password' || /same/i.test(m) ? 'Az új jelszó nem lehet ugyanaz, mint a régi.'
+                    : c === 'weak_password' || /weak|least/i.test(m) ? 'Az új jelszó túl gyenge. Használjon hosszabb jelszót, betűket és számokat is.'
+                        : c === 'reauthentication_needed' || /reauth/i.test(m) ? 'A módosításhoz újra be kell jelentkezni. Lépjen ki, jelentkezzen be, és próbálja újra.'
+                            : 'A jelszó módosítása nem sikerült: ' + m);
+            }
+            closeAcct();
+            toast('Jelszó módosítva');
+        }
+        catch (err) {
+            acctErr('Nincs kapcsolat a szerverrel, próbálja újra.');
+        }
+        finally {
+            btn.disabled = false;
+            btn.textContent = 'Jelszó módosítása';
+        }
     });
     $('#expBtn').addEventListener('click', () => {
         const recs = [];
@@ -2621,9 +2696,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     })();
 })();
 </script>
-<script>
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+<script>if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
 }
 </script>
 </body>
