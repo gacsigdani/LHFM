@@ -60,7 +60,7 @@ h2{font-size:28px;line-height:1.05;margin:0 0 14px}h3{font-size:20px;margin:0 0 
 <body>
 
 <style>
-header{background:var(--k);color:#fff}.toprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.toprow .userbar{margin:0}.hlogo{display:block;height:48px;width:auto}.llogo{display:block;height:60px;width:auto;margin:0 auto 18px}@media(max-width:700px){.hlogo{height:34px}.toprow{margin-bottom:12px}}
+header{background:var(--k);color:#fff}.toprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.toprow .userbar{margin:0}.hlogo{display:block;height:48px;width:auto}.llogo{display:block;height:60px;width:auto;margin:0 auto 18px}.userbar .ubadge{min-width:0;flex:0 1 auto}.ubadge .utxt{min-width:0;overflow:hidden}.ubadge .utxt>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userbar .tab,.ubadge .uico{flex:none}@media(max-width:700px){.hlogo{height:34px}.toprow{margin-bottom:12px}.toprow .userbar{width:100%;min-width:0;justify-content:flex-end}.toprow .userbar .ubadge{margin-right:auto}.userbar .tab{padding-left:12px;padding-right:12px}}
 .signrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 .sign{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;font-size:clamp(26px,4vw,40px);line-height:1;border-radius:3px}
 .sy{background:var(--y);color:var(--k)}.sk{background:var(--k);color:var(--y);border:3px solid var(--y)}
@@ -100,7 +100,7 @@ main.band{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 </style>
 <header class="band"><div class="wrap">
   <div class="toprow"><img src="/logo-light.png" class="hlogo" alt="Meidl Airport Kft." width="183" height="48">
-  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Fiókom: név és jelszó módosítása"></button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
+  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Fiókom: név és jelszó módosítása"></button><button type="button" class="tab out" id="acctBtn" hidden>Fiókom</button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
   <div class="signrow"><span class="sign sk" id="icaoSign">LHXX</span><span class="sign sy">← Érkezés · Indulás →</span></div>
   <p class="title" id="apName">Repülőtér – adminisztrációs rendszer</p>
   <div class="stats">
@@ -2433,6 +2433,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         t.textContent = 'Bejelentkezve: ' + (user.email || '') + ' · ' + ROLES[myRole] + (canEdit ? '' : ' (csak megtekintés)');
         $('#mode').append(t);
         $('#logoutBtn').hidden = false;
+        $('#acctBtn').hidden = false;
         showUser(user);
         $('#feeEditBtn').hidden = !isAdmin;
         $('#dataCard').hidden = !isAdmin;
@@ -2502,6 +2503,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     function closeAcct() { $('#acct').hidden = true; $('#acctPw').reset(); acctErr(''); }
     $('#userName').addEventListener('click', openAcct);
+    $('#acctBtn').addEventListener('click', openAcct);
     $('#acClose').addEventListener('click', closeAcct);
     $('#acct').addEventListener('click', e => {
         if (e.target === $('#acct'))
