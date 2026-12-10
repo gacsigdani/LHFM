@@ -839,7 +839,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         const due = m => m.pkg ? 'csomag' : m.local && (m.land || m.tg) ? 'díjmentes' : !(m.land || m.tg || m.fs) ? '–' : (m.fee || m.feeEur) ? ft(m.fee) + '<br><span class="muted">' + eu(m.feeEur) + '</span>' + (m.paid ? '' : '<br><span class="tag unpaid">fizetetlen</span>') : '–';
         $('#movList').innerHTML = '<div class="scroll"><table class="stack log"><thead><tr><th>#</th><th>Lajstromjel</th><th>Típus</th><th>Honnan</th><th>Leszállás</th><th>Indulás</th><th>Hova</th><th>FS / T&amp;G</th><th>Személy</th><th class="n">Díj</th><th class="n">Készpénz</th><th class="n">Kártya</th><th>Fizetési mód</th><th>Fizetve</th><th>Megjegyzés</th><th>Beütve</th><th></th></tr></thead><tbody>' +
-            list.map((m, i) => { var _a, _b, _c, _d, _e; const L = movLocked(m); return m.id === rowEdit && !L ? editRow(m, i) : '<tr><td class="muted">' + (i + 1) + '.' + (day ? '' : '<br>' + esc(m.date.slice(5).replace('-', '.')) + '.') + '</td><td class="reg">' + esc(m.reg) + '</td><td>' + esc(m.type) + '<br><span class="muted">' + esc(catName(m.cat)) + '</span></td><td>' + esc(m.origin) + '</td><td class="t">' + esc(m.land) + '</td><td class="t">' + (m.dep ? esc(m.dep) : m.land && !L ? '<div class="depin"><input type="time" data-deptime="' + esc(m.id) + '" aria-label="Indulás ideje"><button class="sm" type="button" data-depnow="' + esc(m.id) + '" title="Indulás mentése">OK</button></div>' : '') + '</td><td>' + esc(m.dest) + '</td><td class="t">' + (((_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0)) + ((_b = m.tg) !== null && _b !== void 0 ? _b : 0) ? esc((_c = m.fs) !== null && _c !== void 0 ? _c : (m.land ? 1 : 0)) + ' / ' + esc((_d = m.tg) !== null && _d !== void 0 ? _d : 0) : '') + '</td><td>' + esc((_e = m.pob) !== null && _e !== void 0 ? _e : '') + '</td><td class="n">' + due(m) + '</td><td class="n">' + (m.pay === 'cash' ? amt(m) : '') + '</td><td class="n">' + (m.pay === 'card' ? amt(m) : '') + '</td><td>' + ((m.fee || m.feeEur) ? (L ? (m.paid && m.pay ? esc((m.pay === 'cash' ? 'Készpénz' : 'Kártya') + ' · ' + (m.cur === 'HUF' ? 'Ft' : '€')) : '') : payCell(m)) : '') + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-paid="' + esc(m.id) + '"' + (m.paid || payDraft[m.id] ? ' checked' : '') + (L ? ' disabled' : '') + '> ' + (m.paid ? 'igen' : payDraft[m.id] ? '…' : 'nem') + '</label>' : '') + '</td><td>' + esc(m.note) + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-entered="' + esc(m.id) + '"' + (m.entered ? ' checked' : '') + (L ? ' disabled' : '') + '> ' + (m.entered ? 'igen' : 'nem') + '</label>' : '') + '</td><td style="white-space:nowrap">' + (L ? '<span class="muted" title="Korábbi nap – csak a tulajdonos módosíthatja">🔒 lezárva</span>' : '<button class="sm" type="button" data-editmov="' + esc(m.id) + '">Szerk.</button> <button class="sm del" type="button" data-delmov="' + esc(m.id) + '">Törlés</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+            list.map((m, i) => { var _a, _b, _c, _d, _e; const L = movLocked(m); return m.id === rowEdit && !L ? editRow(m, i) : '<tr><td class="muted">' + (i + 1) + '.' + (day ? '' : '<br>' + esc(m.date.slice(5).replace('-', '.')) + '.') + '</td><td class="reg">' + esc(m.reg) + '</td><td>' + esc(m.type) + '<br><span class="muted">' + esc(catName(m.cat)) + '</span></td><td>' + esc(m.origin) + '</td><td class="t">' + esc(m.land) + '</td><td class="t">' + (m.dep ? esc(m.dep) : m.land && !L ? '<div class="depin"><input type="time" data-deptime="' + esc(m.id) + '" aria-label="Indulás ideje"><button class="sm" type="button" data-depnow="' + esc(m.id) + '" title="Indulás mentése">OK</button></div>' : '') + '</td><td>' + esc(m.dest) + '</td><td class="t">' + (((_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0)) + ((_b = m.tg) !== null && _b !== void 0 ? _b : 0) ? esc((_c = m.fs) !== null && _c !== void 0 ? _c : (m.land ? 1 : 0)) + ' / ' + esc((_d = m.tg) !== null && _d !== void 0 ? _d : 0) : '') + '</td><td>' + esc((_e = m.pob) !== null && _e !== void 0 ? _e : '') + '</td><td class="n">' + due(m) + '</td><td class="n">' + (m.pay === 'cash' ? amt(m) : '') + '</td><td class="n">' + (m.pay === 'card' ? amt(m) : '') + '</td><td>' + ((m.fee || m.feeEur) ? (L && m.paid ? (m.pay ? esc((m.pay === 'cash' ? 'Készpénz' : 'Kártya') + ' · ' + (m.cur === 'HUF' ? 'Ft' : '€')) : '') : payCell(m)) : '') + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-paid="' + esc(m.id) + '"' + (m.paid || payDraft[m.id] ? ' checked' : '') + (L && m.paid ? ' disabled' : '') + '> ' + (m.paid ? 'igen' : payDraft[m.id] ? '…' : 'nem') + '</label>' : '') + '</td><td>' + esc(m.note) + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-entered="' + esc(m.id) + '"' + (m.entered ? ' checked' : '') + (L ? ' disabled' : '') + '> ' + (m.entered ? 'igen' : 'nem') + '</label>' : '') + '</td><td style="white-space:nowrap">' + (L ? '<span class="muted" title="Korábbi nap – csak a tulajdonos módosíthatja">🔒 lezárva</span>' : '<button class="sm" type="button" data-editmov="' + esc(m.id) + '">Szerk.</button> <button class="sm del" type="button" data-delmov="' + esc(m.id) + '">Törlés</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
             '<div class="totals"><div class="tt"><span></span><b>Készpénz összesen</b><b>Kártya összesen</b><span class="muted">€</span><span class="num">' + eu(T.cashE) + '</span><span class="num">' + eu(T.cardE) + '</span><span class="muted">Ft</span><span class="num">' + ft(T.cashH) + '</span><span class="num">' + ft(T.cardH) + '</span></div><p class="muted" style="margin:8px 0 0">' + list.length + ' gép' + (unpaid ? ' · <b style="color:var(--red)">' + unpaid + ' fizetetlen díj</b>' : '') + '</p></div>';
         rowFeeShow();
     }
@@ -1062,8 +1062,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
     $('#movList').addEventListener('click', e => {
         const lk = e.target.closest('[data-payopen],[data-pset],[data-editmov],[data-delmov],[data-depnow]');
         if (lk) {
-            const ds = lk.dataset, lid = ds.payopen || ds.pset || ds.editmov || ds.delmov || ds.depnow;
-            if (movLocked(S.movements.find(x => x.id === lid))) {
+            const ds = lk.dataset, lid = ds.payopen || ds.pset || ds.editmov || ds.delmov || ds.depnow, lm = S.movements.find(x => x.id === lid);
+            if (movLocked(lm) && !(ds.pset && !lm.paid)) {
                 e.stopImmediatePropagation();
                 lockMsg();
                 renderMov();
@@ -1110,7 +1110,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const m = S.movements.find(x => x.id === id);
         if (!m)
             return;
-        if (movLocked(m)) {
+        if (movLocked(m) && !(d.paid && !m.paid)) {
             lockMsg();
             renderMov();
             return;
@@ -2412,16 +2412,20 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     const IDLE_MS = 3 * 3600 * 1000, IDLE_KEY = 'lhfm-last-activity';
     let idleLast = 0, idleTimer = null;
-    function lsGet(k) { try {
-        return localStorage.getItem(k);
+    function lsGet(k) {
+        try {
+            return localStorage.getItem(k);
+        }
+        catch (e) {
+            return null;
+        }
     }
-    catch (e) {
-        return null;
-    } }
-    function lsSet(k, v) { try {
-        v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    function lsSet(k, v) {
+        try {
+            v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+        }
+        catch (e) { }
     }
-    catch (e) { } }
     function touchAct(force) {
         const n = Date.now();
         if (!force && n - idleLast < 30000)
@@ -2442,16 +2446,22 @@ td.n,th.n{text-align:right;white-space:nowrap}
         catch (e) { }
         location.reload();
     }
-    function idleCheck() { if (me && idleExpired())
-        idleLogout(); }
+    function idleCheck() {
+        if (me && idleExpired())
+            idleLogout();
+    }
     function startIdle() {
         touchAct(true);
         if (idleTimer)
             return;
-        ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (!idleExpired())
-            touchAct(); }, { passive: true, capture: true }));
-        document.addEventListener('visibilitychange', () => { if (!document.hidden)
-            idleCheck(); });
+        ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, () => {
+            if (!idleExpired())
+                touchAct();
+        }, { passive: true, capture: true }));
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden)
+                idleCheck();
+        });
         window.addEventListener('focus', idleCheck);
         idleTimer = setInterval(idleCheck, 60000);
     }
