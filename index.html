@@ -60,7 +60,7 @@ h2{font-size:28px;line-height:1.05;margin:0 0 14px}h3{font-size:20px;margin:0 0 
 <body>
 
 <style>
-header{background:var(--k);color:#fff}.toprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.toprow .userbar{margin:0}.hlogo{display:block;height:48px;width:auto}.llogo{display:block;height:60px;width:auto;margin:0 auto 18px}.userbar .ubadge{min-width:0;flex:0 1 auto}.ubadge .utxt{min-width:0;overflow:hidden}.ubadge .utxt>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userbar .tab,.ubadge .uico{flex:none}@media(max-width:700px){.hlogo{height:34px}.toprow{margin-bottom:12px}.toprow .userbar{width:100%;min-width:0;justify-content:flex-end}.toprow .userbar .ubadge{margin-right:auto}.userbar .tab{padding-left:12px;padding-right:12px}}
+header{background:var(--k);color:#fff}.actgl{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font:inherit;padding:2px 0}.actgl:focus-visible{outline:3px solid var(--y);outline-offset:4px}.actgl .chev{font-size:.9em;transition:transform .15s}.actgl[aria-expanded=true] .chev{transform:rotate(180deg)}#acBody{margin-top:12px}#acGrid.accl{grid-template-columns:minmax(0,1fr)!important}.toprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}.toprow .userbar{margin:0}.hlogo{display:block;height:48px;width:auto}.llogo{display:block;height:60px;width:auto;margin:0 auto 18px}.userbar .ubadge{min-width:0;flex:0 1 auto}.ubadge .utxt{min-width:0;overflow:hidden}.ubadge .utxt>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.userbar .tab,.ubadge .uico{flex:none}@media(max-width:700px){.hlogo{height:34px}.toprow{margin-bottom:12px}.toprow .userbar{width:100%;min-width:0;justify-content:flex-end}.toprow .userbar .ubadge{margin-right:auto}.userbar .tab{padding-left:12px;padding-right:12px}}
 .signrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 .sign{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;font-size:clamp(26px,4vw,40px);line-height:1;border-radius:3px}
 .sy{background:var(--y);color:var(--k)}.sk{background:var(--k);color:var(--y);border:3px solid var(--y)}
@@ -243,9 +243,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </section>
 
 <section class="view" id="v-gepek">
-  <div class="grid2">
+  <div class="grid2 accl" id="acGrid">
     <form class="card" id="acForm" autocomplete="off">
-      <h2 id="acTitle">Repülőgép felvétele</h2>
+      <h2 style="margin:0"><button type="button" id="acToggle" class="actgl" aria-expanded="false" aria-controls="acBody"><span id="acTitle">Repülőgép felvétele</span><span class="chev" aria-hidden="true">▾</span></button></h2>
+      <div id="acBody" hidden>
       <label for="aReg">Lajstromjel</label><input id="aReg" required style="text-transform:uppercase" placeholder="HA-…" aria-describedby="aRegErr"><p class="regerr" id="aRegErr" role="alert" hidden></p>
       <div class="row"><div><label for="aType">Típus</label><div class="combo"><input id="aType" style="text-transform:uppercase" placeholder="Írja be vagy válasszon" autocomplete="off" role="combobox" aria-expanded="false"><button type="button" class="cbtn" tabindex="-1" aria-label="Típusok listája">▾</button><ul class="cmenu" role="listbox" hidden></ul></div></div><div><label for="aMtow" id="aMtowLbl">MTOW / kategória</label><select id="aMtow" class="catSel" required></select></div></div>
       <label for="aHangar">Hangár</label><select id="aHangar"></select>
@@ -255,6 +256,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <label class="chk" id="aNoFeeW"><input type="checkbox" id="aNoFee"> Nem kell hangárbérleti (tárolási) díjat fizetnie</label>
       <div id="aStFeeW"><label for="aStFee">Egyedi havi tárolási díj – nettó ár (€)</label><input id="aStFee" type="number" min="0" step="0.01" placeholder="üresen: a kategória szerinti díj"><label class="chk" id="aStVatW" style="margin-top:8px"><input type="checkbox" id="aStVat" checked> 27% ÁFA felszámítása az egyedi díjra</label><p class="note" id="aStFeeNote" style="margin:4px 0 0"></p></div>
       <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Mentés</button><button type="button" id="acCancel" hidden>Mégse</button></p>
+      </div>
     </form>
     <div>
       <div class="bar"><div><label for="aSearch">Keresés</label><input id="aSearch" placeholder="lajstrom, típus, tulajdonos"></div>
@@ -1454,7 +1456,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
         toast(reg + ' mentve');
         acReset();
     });
-    function acReset() { editing = null; setTimeout(setAcCats); $('#aRegErr').hidden = true; $('#aReg').classList.remove('bad'); $('#acForm').reset(); setType(''); $('#acTitle').textContent = 'Repülőgép felvétele'; $('#acCancel').hidden = true; }
+    function acOpen(on) {
+        $('#acBody').hidden = !on;
+        $('#acToggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+        $('#acGrid').classList.toggle('accl', !on);
+    }
+    $('#acToggle').addEventListener('click', () => { const on = $('#acBody').hidden; if (!on && editing)
+        acReset(); acOpen(on); if (on)
+        setTimeout(() => $('#aReg').focus(), 30); });
+    function acReset() { acOpen(false); editing = null; setTimeout(setAcCats); $('#aRegErr').hidden = true; $('#aReg').classList.remove('bad'); $('#acForm').reset(); setType(''); $('#acTitle').textContent = 'Repülőgép felvétele'; $('#acCancel').hidden = true; }
     $('#acCancel').addEventListener('click', acReset);
     $('#acList').addEventListener('click', e => {
         const tg = e.target.closest('[data-toggleon]');
@@ -1489,6 +1499,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             $('#aNote').value = a.note || '';
             $('#acTitle').textContent = a.id + ' szerkesztése';
             $('#acCancel').hidden = false;
+            acOpen(true);
             $('#acForm').scrollIntoView({ block: 'start' });
             $('#aType').focus();
         }
