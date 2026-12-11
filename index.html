@@ -630,7 +630,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     const grossTxt = () => '';
     /* derived */
-    const acBy = reg => S.aircraft.find(a => a.id === normReg(reg));
+    const regKey = r => String(r || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const acBy = reg => {
+        if (!reg)
+            return undefined;
+        const n = normReg(reg), k = regKey(reg);
+        return S.aircraft.find(a => a.id === reg) || S.aircraft.find(a => a.id === n) || S.aircraft.find(a => regKey(a.id) === k);
+    };
     function lastMov(reg) {
         let m = null;
         for (const x of S.movements)
@@ -995,8 +1001,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     $('#mReg').addEventListener('input', () => regInput($('#mReg'), $('#mRegFmt')));
     $('#mReg').addEventListener('input', fillFromReg);
-    $('#movList').addEventListener('input', e => { if (e.target.matches('tr.editing [data-f="reg"]'))
-        regInput(e.target); });
+    $('#movList').addEventListener('input', e => {
+        if (e.target.matches('tr.editing [data-f="reg"]'))
+            regInput(e.target);
+    });
     ['#mMtow', '#mLand', '#mDate', '#mFs', '#mTg', '#mDep', '#pyN', '#pyC', '#pyK', '#cuE', '#cuH'].forEach(s => $(s).addEventListener('input', updFee));
     $('#movCancel').addEventListener('click', resetMov);
     $('#mNoLand').addEventListener('input', () => {
@@ -1358,7 +1366,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#aMtowLbl').textContent = loc ? 'MTOW (tárolási kategória)' : 'MTOW / kategória';
     }
     $('#aLocal').addEventListener('input', setAcCats);
-    $('#aReg').addEventListener('input', () => { const reg = normReg($('#aReg').value), dup = reg && acBy(reg), bad = !!dup && reg !== editing, er = $('#aRegErr'); er.textContent = bad ? reg + ' már szerepel a nyilvántartásban' + (dup.type ? ' (' + dup.type + ')' : '') + '.' : ''; er.hidden = !bad; $('#aReg').classList.toggle('bad', bad); });
+    $('#aReg').addEventListener('input', () => { const reg = normReg($('#aReg').value), dup = reg && acBy(reg), bad = !!dup && dup.id !== editing, er = $('#aRegErr'); er.textContent = bad ? reg + ' már szerepel a nyilvántartásban' + (dup.type ? ' (' + dup.type + ')' : '') + '.' : ''; er.hidden = !bad; $('#aReg').classList.toggle('bad', bad); });
     let TYPEL = [];
     function typeOpts() { TYPEL = [...new Set([...S.aircraft, ...S.movements].map(a => (a.type || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'hu')); }
     function comboOpen(box, all) {
@@ -1424,7 +1432,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (!reg)
             return;
         const dup = acBy(reg);
-        if (dup && reg !== editing) {
+        if (dup && dup.id !== editing) {
             const er = $('#aRegErr');
             er.textContent = reg + ' már szerepel a nyilvántartásban' + (dup.type ? ' (' + dup.type + ')' : '') + '.';
             er.hidden = false;
@@ -1454,14 +1462,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
             toggleOn(tg.dataset.toggleon);
             return;
         }
-        if (e.target.dataset.prof) {
-            openProfile(e.target.dataset.prof);
+        const pb = e.target.closest('[data-prof]');
+        if (pb) {
+            openProfile(pb.dataset.prof);
             return;
         }
-        const ed = e.target.dataset.editac, dl = e.target.dataset.delac;
+        const eb = e.target.closest('[data-editac]'), ed = eb && eb.dataset.editac, dl = e.target.dataset.delac;
         if (ed) {
             const a = acBy(ed);
-            editing = ed;
+            if (!a) {
+                toast('A gép nem található: ' + ed);
+                return;
+            }
+            editing = a.id;
             $('#aReg').value = a.id;
             setType(a.type || '');
             $('#aLocal').checked = !!a.local;
