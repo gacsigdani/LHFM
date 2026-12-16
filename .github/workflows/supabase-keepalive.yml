@@ -1,0 +1,30 @@
+# Napi "életjel" a Supabase-nek, hogy az ingyenes projekt ne álljon le inaktivitás miatt.
+# A config.js-ben lévő nyilvános (anon / publishable) kulcsot használja, titkos kulcs nem kell.
+name: Supabase ébren tartás
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # minden nap 06:17 UTC (07:17 / 08:17 magyar idő)
+  workflow_dispatch: {}     # kézzel is indítható: Actions → Supabase ébren tartás → Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase lekérdezés
+        run: |
+          URL=$(grep -oE 'supabaseUrl:[[:space:]]*"[^"]+"' config.js | sed -E 's/.*"([^"]+)"/\1/')
+          KEY=$(grep -oE 'supabaseAnonKey:[[:space:]]*"[^"]+"' config.js | sed -E 's/.*"([^"]+)"/\1/')
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Nem található a Supabase címe vagy kulcsa a config.js-ben"; exit 1; fi
+          for p in "rest/v1/records?select=id&limit=1" "auth/v1/health"; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$URL/$p" || echo 000)
+            echo "$p -> HTTP $CODE"
+          done
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $KEY" "$URL/auth/v1/health" || echo 000)
+          if [ "$CODE" != "200" ]; then echo "::error::A Supabase nem válaszol rendesen (HTTP $CODE) – lehet, hogy a projekt szünetel. Supabase → projekt → Restore."; exit 1; fi
+          echo "A Supabase rendben válaszolt."
