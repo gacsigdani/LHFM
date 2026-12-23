@@ -135,7 +135,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .fuseg label{white-space:nowrap;padding-left:4px;padding-right:4px}.fuseg input:checked+label{color:#fff;font-weight:800;box-shadow:inset 0 -5px 0 rgba(0,0,0,.28)}.fuseg input:checked+label::before{content:"✓ "}@media(max-width:430px){.fuseg input:checked+label::before{content:""}.fuseg label{font-size:17px}}
 .fuseg #fuE:checked+label{background:#15803d}.fuseg #fuK:checked+label{background:#111;color:#ffcc00}.fuseg #fuA:checked+label{background:#1d4ed8}
 .fupick{margin:8px 0 0;padding:8px 12px;border-radius:4px;font-weight:700;border-left:8px solid var(--line);background:rgba(0,0,0,.04)}.fupick b{font-size:1.15em;letter-spacing:.02em}
-.fupick.f-esz98{border-left-color:#15803d}.fupick.f-esz98 b{color:#15803d}.fupick.f-kerozin{border-left-color:#111}.fupick.f-avgas{border-left-color:#1d4ed8}.fupick.f-avgas b{color:#1d4ed8}.fupick.none{border-left-color:var(--red);color:var(--red)}
+.fupick.f-esz98{border-left-color:#15803d}.fupick.f-esz98 b{color:#15803d}.fupick.f-kerozin{border-left-color:#111}.fupick.f-avgas{border-left-color:#1d4ed8}.fupick.f-avgas b{color:#1d4ed8}.fupick.none{border-left-color:var(--red);color:var(--red)}.fupick.shake{animation:fushk .4s}@keyframes fushk{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #fuSubmit.f-esz98{background:#15803d;color:#fff;border-color:#15803d}#fuSubmit.f-avgas{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .fhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.fhead h2{margin:0}.dateIn{width:180px}.dateIn label{margin-top:0}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 14px}
@@ -415,7 +415,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div class="seg seg3 fuseg" role="radiogroup" aria-label="Üzemanyag">
         <input type="radio" name="fu" id="fuE" value="esz98"><label for="fuE">ESZ98</label>
         <input type="radio" name="fu" id="fuK" value="kerozin"><label for="fuK">Kerozin</label>
-        <input type="radio" name="fu" id="fuA" value="avgas" checked><label for="fuA">Avgas</label>
+        <input type="radio" name="fu" id="fuA" value="avgas"><label for="fuA">Avgas</label>
       </div>
       <p class="fupick" id="fuPicked" aria-live="polite"></p>
       <label for="fuKind">Mozgás típusa</label><select id="fuKind" required></select>
@@ -1972,6 +1972,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#fuQtyLbl').textContent = k === 'counter' ? 'Mechanikus számláló állása' : 'Mennyiség (liter)';
         $('#fuQty').step = k === 'counter' ? '1' : '0.01';
         $('#fuQty').min = k === 'counter' ? '0' : '0.01';
+        if (!f) {
+            $('#fuOut').textContent = '–';
+            $('#fuInfo').textContent = 'Először válassza ki az üzemanyagot.';
+            return;
+        }
         if (k === 'counter') {
             const d0 = fuelDay($('#fuDate').value || dayKey(Date.now()))[f];
             $('#fuOut').textContent = q ? cnt(q) : '–';
@@ -2008,6 +2013,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
     $('#fuCancel').addEventListener('click', resetFu);
     $('#fuForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!radio('fu')) {
+            toast('Válassza ki az üzemanyagot (ESZ98, Kerozin vagy Avgas)');
+            const pk = $('#fuPicked');
+            pk.classList.remove('shake');
+            void pk.offsetWidth;
+            pk.classList.add('shake');
+            $('#fuForm .fuseg').scrollIntoView({ block: 'center', behavior: 'smooth' });
+            return;
+        }
         const q = Math.round((+$('#fuQty').value || 0) * 100) / 100;
         if (!(q > 0)) {
             toast('Adja meg a mennyiséget');
