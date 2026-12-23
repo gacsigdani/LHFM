@@ -402,7 +402,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <p class="muted" style="margin:0 0 12px">Mentés: minden adatot (gépek, hangárok, mozgások, csomagok, tárolások, beállítások) letölt egy fájlba. Betöltés: egy ilyen fájl adatait felveszi az adatbázisba; az azonos azonosítójú tételeket felülírja, a többihez nem nyúl.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <button type="button" id="expBtn">Adatok mentése fájlba</button>
-        <label class="filebtn" for="impFile">Adatok betöltése fájlból…</label><input type="file" id="impFile" accept=".json,application/json" hidden>
+        <label class="filebtn" for="impFile">Adatok betöltése fájlból…</label><input type="file" id="impFile" accept=".json,.lhfm,application/json" hidden>
         <span class="muted" id="impStatus"></span>
       </div>
       <h3 style="margin:22px 0 6px">Biztonsági mentés</h3>
@@ -2795,10 +2795,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
         bkShow();
     }
     function bkShow() {
-        const f = k => { let t = 0; try {
-            t = +localStorage.getItem('lhfm-bk-' + k) || 0;
-        }
-        catch (e) { } return t ? new Date(t).toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'még nem volt ezen az eszközön'; };
+        const f = k => {
+            let t = 0;
+            try {
+                t = +localStorage.getItem('lhfm-bk-' + k) || 0;
+            }
+            catch (e) { }
+            return t ? new Date(t).toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'még nem volt ezen az eszközön';
+        };
         document.querySelectorAll('[data-bklast]').forEach(el => { el.textContent = 'Utolsó mentés: ' + f(el.dataset.bklast); });
     }
     function backup(kind, fmt) {
@@ -2830,8 +2834,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
         bkStamp(kind);
         toast('Biztonsági mentés letöltve: ' + recs.length + ' tétel');
     }
-    document.addEventListener('click', e => { const b = e.target.closest('[data-backup]'); if (b)
-        backup(b.dataset.backup, b.dataset.fmt || 'json'); });
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-backup]');
+        if (b)
+            backup(b.dataset.backup, b.dataset.fmt || 'json');
+    });
     $('#expBtn').addEventListener('click', () => backup('all', 'json'));
     $('#impFile').addEventListener('change', async (e) => {
         const f = e.target.files[0];
@@ -2845,6 +2852,22 @@ td.n,th.n{text-align:right;white-space:nowrap}
         catch (x) {
             toast('A fájl nem olvasható');
             return;
+        }
+        if (j && j.format === 'lhfm-enc') {
+            const pw = prompt('Ez egy titkosított automatikus mentés (' + String(j.created || '').slice(0, 10) + ').\nAdja meg a mentés jelszavát (BACKUP_KEY):');
+            if (!pw)
+                return;
+            try {
+                const ub = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+                const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+                const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub(j.salt), iterations: j.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+                const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(j.iv) }, key, ub(j.data));
+                j = JSON.parse(new TextDecoder().decode(pt));
+            }
+            catch (x) {
+                toast('Hibás jelszó vagy sérült mentésfájl');
+                return;
+            }
         }
         const recs = (j && Array.isArray(j.records) ? j.records : []).filter(r => r && typeof r.collection === 'string' && typeof r.id === 'string' && r.data && typeof r.data === 'object' && (COLS.includes(r.collection) || (r.collection === 'config' && (r.id === 'settings' || r.id === 'fuel'))));
         if (!recs.length) {
