@@ -11,6 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="LHFM Admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111111">
+<script>try {
+    var t = localStorage.getItem("lhfm-theme");
+    if (t === "light" || t === "dark")
+        document.documentElement.setAttribute("data-theme", t);
+}
+catch (e) { }
+</script>
 <title>Reptéri adminisztráció</title>
 <script>window.addEventListener('error', function (e) {
     var m = document.getElementById('mode');
@@ -100,7 +107,7 @@ main.band{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 </style>
 <header class="band"><div class="wrap">
   <div class="toprow"><img src="/logo-light.png" class="hlogo" alt="Meidl Airport Kft." width="183" height="48">
-  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Fiókom: név és jelszó módosítása"></button><button type="button" class="tab out" id="acctBtn" hidden>Fiókom</button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
+  <div class="userbar"><button type="button" class="ubadge" id="userName" hidden title="Fiókom: név és jelszó módosítása"></button><button type="button" class="tab out" id="acctBtn" hidden>Fiókom</button><button type="button" class="tab out thbtn" id="themeBtn" aria-label="Világos / sötét mód váltása" title="Világos / sötét mód"><span aria-hidden="true">🌙</span></button><button type="button" class="tab out" id="logoutBtn" hidden>Kilépés</button></div></div>
   <div class="signrow"><span class="sign sk" id="icaoSign">LHXX</span><span class="sign sy">← Érkezés · Indulás →</span></div>
   <p class="title" id="apName">Repülőtér – adminisztrációs rendszer</p>
   <div class="stats">
@@ -2903,6 +2910,51 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <script>if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
 }
+</script>
+<style id="modern">
+/* Modern, lekerekített felület + kézi világos/sötét mód */
+:root{color-scheme:light;--bg:#f3f4f1;--card:#fff;--ink:#141414;--mute:#5d6167;--line:#d9dad4;--field:#fff;--fieldB:#8c9198;--fieldH:#55595f;--ok:#11743c;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06);--r:16px;--rs:11px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1012;--card:#1b1d20;--ink:#ececea;--mute:#a2a6ac;--line:#2f3337;--field:#25282c;--fieldB:#6a7078;--fieldH:#9aa0a7;--ok:#4cc07a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1012;--card:#1b1d20;--ink:#ececea;--mute:#a2a6ac;--line:#2f3337;--field:#25282c;--fieldB:#6a7078;--fieldH:#9aa0a7;--ok:#4cc07a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+body{background:var(--bg);color:var(--ink)}
+.card,.mbox,.lbox{border-radius:var(--r)!important;box-shadow:var(--shadow);border-color:var(--line)}
+input,select,textarea{background:var(--field)!important;color:var(--ink);border:1.5px solid var(--fieldB)!important;border-radius:var(--rs)!important;transition:border-color .12s,box-shadow .12s}
+input:hover:not(:disabled),select:hover:not(:disabled),textarea:hover:not(:disabled){border-color:var(--fieldH)!important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#c99a00!important;box-shadow:0 0 0 3px rgba(255,204,0,.5)}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+input[type=checkbox],input[type=radio]{accent-color:#e0b300;border-radius:5px!important}
+input:disabled,select:disabled{opacity:.5;background:var(--bg)!important}
+label,.lbl{font-weight:600}
+button,.tab,.paylink,.invbtn,.pb{border-radius:var(--rs)!important}
+.seg{border-radius:14px!important;overflow:hidden}
+.sign{border-radius:10px!important}
+.stats{border-radius:14px;overflow:hidden}
+.tile{border-radius:14px!important;box-shadow:var(--shadow)}
+.feebox,#feeBox,.fupick,.fucard{border-radius:14px!important}
+table{border-radius:12px}
+.scroll{border-radius:12px}
+#toast{border-radius:12px!important}
+.thbtn{min-width:44px;justify-content:center;padding-left:10px!important;padding-right:10px!important;font-size:18px!important}
+@media print{:root{color-scheme:light!important;--bg:#fff;--card:#fff;--ink:#000}.card{box-shadow:none}}
+</style>
+<script>(function () {
+    var b = document.getElementById('themeBtn');
+    if (!b)
+        return;
+    function cur() { var t = document.documentElement.getAttribute('data-theme'); if (t)
+        return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    function paint() { var d = cur() === 'dark'; b.firstChild.textContent = d ? '☀️' : '🌙'; b.title = d ? 'Váltás világos módra' : 'Váltás sötét módra'; b.setAttribute('aria-label', b.title); }
+    b.addEventListener('click', function () { var n = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try {
+        localStorage.setItem('lhfm-theme', n);
+    }
+    catch (e) { } paint(); });
+    if (window.matchMedia)
+        try {
+            matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+        }
+        catch (e) { }
+    paint();
+})();
 </script>
 </body>
 </html>
