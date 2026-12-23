@@ -172,7 +172,7 @@ body.viewer .paypick,body.viewer .paylink{pointer-events:none}
 .fulog{list-style:none;margin:0;padding:0}.fulog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.fulog li:first-child{border-top:0}.fulog .q{font-weight:700;text-align:right;white-space:nowrap;font-size:17px}.fulog .m{color:var(--mute);font-size:13px}.fulog .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #fuMonthSum .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}#fuMonthSum .tile b{font-size:22px}
 table.fum.mob{display:table;width:100%;font-size:14px}table.fum td,table.fum th{padding:6px 4px}table.fum tr.idle td{color:var(--mute)}}
-.invbtn{font:700 13px/1 inherit;letter-spacing:.06em;padding:7px 12px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}.invbtn:hover{background:var(--y);color:var(--k)}.invtag{display:inline-block;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.07)}.tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.invbtn{font:700 13px/1 inherit;letter-spacing:.06em;padding:7px 12px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}.invbtn:hover{background:var(--y);color:var(--k)}.invtag{display:inline-block;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.07)}.bkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.bkbox{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.bkbox .bkbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.bkbox .bkbtns button{flex:1 1 auto;min-height:40px}.tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #login{position:fixed;inset:0;z-index:100;background:var(--k);display:grid;place-items:center;padding:20px}#login .lbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:8px;padding:24px;border-top:8px solid var(--y)}#login .signrow{margin-bottom:12px}
 .tag.unpaid{background:var(--red);color:#fff;margin-top:4px}
 .totals{margin:16px 0 0 auto;max-width:460px;border:3px solid var(--red);border-radius:4px;padding:12px 16px;background:var(--card)}.tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 14px;align-items:baseline}.tt b{font-family:'Barlow Condensed';font-size:17px;text-align:right}.tt .num{font-family:'Barlow Condensed';font-weight:700;font-size:22px;text-align:right;white-space:nowrap}.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;margin:0}.seg label{margin:0;text-align:center;padding:10px;cursor:pointer;font-family:"Barlow Condensed";font-size:19px}
@@ -245,6 +245,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     <div><label for="fReg">Szűrés lajstromra</label><input id="fReg" placeholder="HA-…"></div>
     <button type="button" id="allDays" class="sm">Minden nap</button>
     <button type="button" id="copyCsv" class="sm">CSV másolása</button>
+    <button type="button" class="sm" data-backup="movements" title="Az összes rögzített mozgás letöltése visszatölthető mentésfájlba">Biztonsági mentés</button>
     <button type="button" id="pdfBtn" class="sm pri">PDF nyomtatáshoz</button>
   </div>
   <div class="card" id="pdfPanel" hidden style="margin-bottom:14px">
@@ -404,6 +405,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         <label class="filebtn" for="impFile">Adatok betöltése fájlból…</label><input type="file" id="impFile" accept=".json,application/json" hidden>
         <span class="muted" id="impStatus"></span>
       </div>
+      <h3 style="margin:22px 0 6px">Biztonsági mentés</h3>
+      <p class="muted" style="margin:0 0 10px">A mentésfájl (.json) az „Adatok betöltése fájlból…” gombbal bármikor visszatölthető. A táblázat (.csv) Excelben megnyitható, olvasásra és nyomtatásra való.</p>
+      <div class="bkgrid">
+        <div class="bkbox"><b>Rögzített mozgások</b><span class="muted" data-bklast="movements"></span><div class="bkbtns"><button type="button" class="pri" data-backup="movements">Mentés fájlba</button><button type="button" data-backup="movements" data-fmt="csv">Táblázat (Excel)</button></div></div>
+        <div class="bkbox"><b>Üzemanyag-nyilvántartás</b><span class="muted" data-bklast="fuel"></span><div class="bkbtns"><button type="button" class="pri" data-backup="fuel">Mentés fájlba</button><button type="button" data-backup="fuel" data-fmt="csv">Táblázat (Excel)</button></div></div>
+        <div class="bkbox"><b>Minden adat</b><span class="muted" data-bklast="all"></span><div class="bkbtns"><button type="button" class="pri" data-backup="all">Teljes mentés</button></div></div>
+      </div>
     <div class="card" id="usersCard" hidden style="margin-top:24px">
       <h2>Felhasználók és jogosultságok</h2>
       <p class="muted" style="margin:0 0 12px"><b>Tulajdonos:</b> mindent megtehet, admin és tulajdonos jogot adhat. <b>Admin és Szerkesztő:</b> mindent, beleértve a díjakat és az adatmentést; szerkesztő és megtekintő jogot adhat. <b>Megtekintő:</b> csak nézheti az adatokat. Új felhasználót a Supabase-ben kell létrehozni (Authentication → Users → Add user); alapból szerkesztő lesz.</p>
@@ -444,7 +452,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     </div>
   </div>
   <div class="card" style="margin-top:24px">
-    <div class="bar" style="align-items:end"><h2 style="margin:0;flex:2 1 240px">Havi összesítő</h2><div><label for="fuMonth">Hónap</label><input id="fuMonth" type="month"></div><div><span class="lbl">Üzemanyag</span><div class="seg seg3" role="radiogroup" aria-label="Havi üzemanyag"><input type="radio" name="fm" id="fmE" value="esz98"><label for="fmE">ESZ98</label><input type="radio" name="fm" id="fmK" value="kerozin"><label for="fmK">Kerozin</label><input type="radio" name="fm" id="fmA" value="avgas" checked><label for="fmA">Avgas</label></div></div><button type="button" class="sm pri" id="fuMPrint">Havi összesítő nyomtatása / PDF</button><button type="button" class="sm" id="fuMSheets">A hónap összes napi lapja</button></div>
+    <div class="bar" style="align-items:end"><h2 style="margin:0;flex:2 1 240px">Havi összesítő</h2><div><label for="fuMonth">Hónap</label><input id="fuMonth" type="month"></div><div><span class="lbl">Üzemanyag</span><div class="seg seg3" role="radiogroup" aria-label="Havi üzemanyag"><input type="radio" name="fm" id="fmE" value="esz98"><label for="fmE">ESZ98</label><input type="radio" name="fm" id="fmK" value="kerozin"><label for="fmK">Kerozin</label><input type="radio" name="fm" id="fmA" value="avgas" checked><label for="fmA">Avgas</label></div></div><button type="button" class="sm pri" id="fuMPrint">Havi összesítő nyomtatása / PDF</button><button type="button" class="sm" id="fuMSheets">A hónap összes napi lapja</button><button type="button" class="sm" data-backup="fuel" title="Az összes üzemanyag-mozgás és a kezdő adatok letöltése visszatölthető mentésfájlba">Biztonsági mentés</button></div>
     <div id="fuMonthSum" style="margin-top:12px"></div>
     <div id="fuMonthTbl" style="margin-top:12px"></div>
   </div>
@@ -1232,10 +1240,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
     $('#fDay').addEventListener('input', renderMov);
     $('#fReg').addEventListener('input', renderMov);
     $('#allDays').addEventListener('click', () => { $('#fDay').value = ''; renderMov(); });
+    function movCsv(rows) {
+        const q = v => '"' + String(v !== null && v !== void 0 ? v : '').replace(/"/g, '""') + '"';
+        return ['Dátum;Lajstromjel;Típus;MTOW;Honnan;Leszállás;Indulás;Hova;Full Stop;Touch and Go;Személy;Díj (Ft);Díj (EUR);Fizetés;Pénznem;Fizetett összeg;Fizetve;Beütve;Megjegyzés'].concat(rows.map(m => { var _a, _b, _c; return [m.date, m.reg, m.type, catName(m.cat), m.origin, m.land, m.dep, m.dest, (_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : ''), (_b = m.tg) !== null && _b !== void 0 ? _b : '', (_c = m.pob) !== null && _c !== void 0 ? _c : '', m.fee || 0, String(m.feeEur || 0).replace('.', ','), m.pay === 'cash' ? 'Készpénz' : m.pay === 'card' ? 'Kártya' : m.pay === 'invoice' ? 'Számla' : '', m.cur === 'EUR' ? '€' : m.cur === 'HUF' ? 'Ft' : '', m.pay ? String(paidAmt(m)).replace('.', ',') : '', m.paid ? 'igen' : 'nem', m.entered ? 'igen' : 'nem', m.note].map(q).join(';'); })).join('\n');
+    }
     $('#copyCsv').addEventListener('click', async () => {
         const day = $('#fDay').value, rows = S.movements.map(nm).filter(m => !day || m.date === day).sort((a, b) => a.ts - b.ts);
-        const q = v => '"' + String(v !== null && v !== void 0 ? v : '').replace(/"/g, '""') + '"';
-        const csv = ['Dátum;Lajstromjel;Típus;MTOW;Honnan;Leszállás;Indulás;Hova;Full Stop;Touch and Go;Személy;Díj (Ft);Díj (EUR);Fizetés;Pénznem;Fizetett összeg;Fizetve;Beütve;Megjegyzés'].concat(rows.map(m => { var _a, _b, _c; return [m.date, m.reg, m.type, catName(m.cat), m.origin, m.land, m.dep, m.dest, (_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : ''), (_b = m.tg) !== null && _b !== void 0 ? _b : '', (_c = m.pob) !== null && _c !== void 0 ? _c : '', m.fee || 0, String(m.feeEur || 0).replace('.', ','), m.pay === 'cash' ? 'Készpénz' : m.pay === 'card' ? 'Kártya' : m.pay === 'invoice' ? 'Számla' : '', m.cur === 'EUR' ? '€' : m.cur === 'HUF' ? 'Ft' : '', m.pay ? String(paidAmt(m)).replace('.', ',') : '', m.paid ? 'igen' : 'nem', m.entered ? 'igen' : 'nem', m.note].map(q).join(';'); })).join('\n');
+        const csv = movCsv(rows);
         try {
             await navigator.clipboard.writeText(csv);
             toast(rows.length + ' sor a vágólapon – illessze Excelbe');
@@ -2620,6 +2631,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         started = true;
         me = user;
         startIdle();
+        bkShow();
         $('#login').hidden = true;
         const rr = await sb.rpc('my_role');
         if (!rr.error && ROLES[rr.data])
@@ -2766,23 +2778,61 @@ td.n,th.n{text-align:right;white-space:nowrap}
             btn.textContent = 'Jelszó módosítása';
         }
     });
-    $('#expBtn').addEventListener('click', () => {
+    function dlFile(name, content, type) {
+        const blob = new Blob([content], { type });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }
+    function bkStamp(k) {
+        try {
+            localStorage.setItem('lhfm-bk-' + k, String(Date.now()));
+        }
+        catch (e) { }
+        bkShow();
+    }
+    function bkShow() {
+        const f = k => { let t = 0; try {
+            t = +localStorage.getItem('lhfm-bk-' + k) || 0;
+        }
+        catch (e) { } return t ? new Date(t).toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'még nem volt ezen az eszközön'; };
+        document.querySelectorAll('[data-bklast]').forEach(el => { el.textContent = 'Utolsó mentés: ' + f(el.dataset.bklast); });
+    }
+    function backup(kind, fmt) {
+        const stamp = dayKey(Date.now()) + '_' + hm(Date.now()).replace(':', '');
+        if (fmt === 'csv') {
+            let csv;
+            if (kind === 'movements')
+                csv = movCsv(S.movements.map(nm).sort((a, b) => a.ts - b.ts));
+            else {
+                const q = v => '"' + String(v !== null && v !== void 0 ? v : '').replace(/"/g, '""') + '"';
+                csv = ['Dátum;Idő;Üzemanyag;Mozgás;Mennyiség (l) / számláló;Beszállító;Engedélyszám;Telephely;Bizonylat;Lajstromjel;Megjegyzés;Rögzítette'].concat(S.fuel.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).map(x => [x.date, x.time, fName(x.fuel), fKindName(x.kind), String(x.qty).replace('.', ','), x.supplier, x.license, x.site, x.doc, x.reg, x.note, x.by].map(q).join(';'))).join('\n');
+            }
+            dlFile((kind === 'movements' ? 'mozgasok_' : 'uzemanyag_') + stamp + '.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
+            toast('Táblázat letöltve – Excelben megnyitható');
+            return;
+        }
         const recs = [];
-        for (const c of COLS)
+        const cols = kind === 'all' ? COLS : [kind];
+        for (const c of cols)
             for (const x of S[c]) {
                 const { id } = x, d = __rest(x, ["id"]);
                 recs.push({ collection: c, id, data: d });
             }
-        recs.push({ collection: 'config', id: 'settings', data: S.cfg });
-        if (S.fuelInit)
+        if (kind === 'all')
+            recs.push({ collection: 'config', id: 'settings', data: S.cfg });
+        if ((kind === 'all' || kind === 'fuel') && S.fuelInit)
             recs.push({ collection: 'config', id: 'fuel', data: S.fuelInit });
-        const blob = new Blob([JSON.stringify({ format: 'repter-admin-export', version: 1, exported: new Date().toISOString(), records: recs }, null, 1)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'repter-adatok-' + dayKey(Date.now()) + '.json';
-        a.click();
-        toast(recs.length + ' tétel mentve');
-    });
+        dlFile((kind === 'movements' ? 'mozgasok-mentes_' : kind === 'fuel' ? 'uzemanyag-mentes_' : 'repter-adatok_') + stamp + '.json', JSON.stringify({ format: 'repter-admin-export', version: 1, kind, exported: new Date().toISOString(), records: recs }, null, 1), 'application/json');
+        bkStamp(kind);
+        toast('Biztonsági mentés letöltve: ' + recs.length + ' tétel');
+    }
+    document.addEventListener('click', e => { const b = e.target.closest('[data-backup]'); if (b)
+        backup(b.dataset.backup, b.dataset.fmt || 'json'); });
+    $('#expBtn').addEventListener('click', () => backup('all', 'json'));
     $('#impFile').addEventListener('change', async (e) => {
         const f = e.target.files[0];
         e.target.value = '';
@@ -2941,13 +2991,22 @@ table{border-radius:12px}
     var b = document.getElementById('themeBtn');
     if (!b)
         return;
-    function cur() { var t = document.documentElement.getAttribute('data-theme'); if (t)
-        return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
-    function paint() { var d = cur() === 'dark'; b.firstChild.textContent = d ? '☀️' : '🌙'; b.title = d ? 'Váltás világos módra' : 'Váltás sötét módra'; b.setAttribute('aria-label', b.title); }
-    b.addEventListener('click', function () { var n = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try {
-        localStorage.setItem('lhfm-theme', n);
+    function cur() {
+        var t = document.documentElement.getAttribute('data-theme');
+        if (t)
+            return t;
+        return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
-    catch (e) { } paint(); });
+    function paint() { var d = cur() === 'dark'; b.firstChild.textContent = d ? '☀️' : '🌙'; b.title = d ? 'Váltás világos módra' : 'Váltás sötét módra'; b.setAttribute('aria-label', b.title); }
+    b.addEventListener('click', function () {
+        var n = cur() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', n);
+        try {
+            localStorage.setItem('lhfm-theme', n);
+        }
+        catch (e) { }
+        paint();
+    });
     if (window.matchMedia)
         try {
             matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
