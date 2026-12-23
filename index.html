@@ -130,7 +130,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:12px}.chk input{width:22px;min-height:22px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--k);border-radius:4px;overflow:hidden}
 :root[data-theme=dark] .seg,.seg{border-color:var(--ink)}
-.seg{position:relative}.seg3{grid-template-columns:1fr 1fr 1fr}.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.seg{position:relative}.seg3{grid-template-columns:1fr 1fr 1fr}
+.fuseg{border-width:2px}.fuseg label{position:relative;font-weight:600;color:var(--mute);transition:background .12s,color .12s}.fuseg label+input+label{border-left:2px solid var(--line)}
+.fuseg label{white-space:nowrap;padding-left:4px;padding-right:4px}.fuseg input:checked+label{color:#fff;font-weight:800;box-shadow:inset 0 -5px 0 rgba(0,0,0,.28)}.fuseg input:checked+label::before{content:"✓ "}@media(max-width:430px){.fuseg input:checked+label::before{content:""}.fuseg label{font-size:17px}}
+.fuseg #fuE:checked+label{background:#15803d}.fuseg #fuK:checked+label{background:#111;color:#ffcc00}.fuseg #fuA:checked+label{background:#1d4ed8}
+.fupick{margin:8px 0 0;padding:8px 12px;border-radius:4px;font-weight:700;border-left:8px solid var(--line);background:rgba(0,0,0,.04)}.fupick b{font-size:1.15em;letter-spacing:.02em}
+.fupick.f-esz98{border-left-color:#15803d}.fupick.f-esz98 b{color:#15803d}.fupick.f-kerozin{border-left-color:#111}.fupick.f-avgas{border-left-color:#1d4ed8}.fupick.f-avgas b{color:#1d4ed8}.fupick.none{border-left-color:var(--red);color:var(--red)}
+#fuSubmit.f-esz98{background:#15803d;color:#fff;border-color:#15803d}#fuSubmit.f-avgas{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .fhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.fhead h2{margin:0}.dateIn{width:180px}.dateIn label{margin-top:0}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 14px}
 .fend{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-top:12px}.fend .feebox{flex:1 1 320px;margin:0}
@@ -406,11 +412,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <h2 id="fuTitle">Üzemanyag-mozgás rögzítése</h2>
       <div class="row"><div><label for="fuDate">Dátum</label><input id="fuDate" type="date" required></div><div><label for="fuTime">Időpont</label><input id="fuTime" type="time"></div></div>
       <span class="lbl">Üzemanyag</span>
-      <div class="seg seg3" role="radiogroup" aria-label="Üzemanyag">
+      <div class="seg seg3 fuseg" role="radiogroup" aria-label="Üzemanyag">
         <input type="radio" name="fu" id="fuE" value="esz98"><label for="fuE">ESZ98</label>
         <input type="radio" name="fu" id="fuK" value="kerozin"><label for="fuK">Kerozin</label>
         <input type="radio" name="fu" id="fuA" value="avgas" checked><label for="fuA">Avgas</label>
       </div>
+      <p class="fupick" id="fuPicked" aria-live="polite"></p>
       <label for="fuKind">Mozgás típusa</label><select id="fuKind" required></select>
       <label for="fuQty" id="fuQtyLbl">Mennyiség (liter)</label><input id="fuQty" type="text" required inputmode="decimal" autocomplete="off">
       <div id="fuInW">
@@ -1461,9 +1468,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#acToggle').setAttribute('aria-expanded', on ? 'true' : 'false');
         $('#acGrid').classList.toggle('accl', !on);
     }
-    $('#acToggle').addEventListener('click', () => { const on = $('#acBody').hidden; if (!on && editing)
-        acReset(); acOpen(on); if (on)
-        setTimeout(() => $('#aReg').focus(), 30); });
+    $('#acToggle').addEventListener('click', () => {
+        const on = $('#acBody').hidden;
+        if (!on && editing)
+            acReset();
+        acOpen(on);
+        if (on)
+            setTimeout(() => $('#aReg').focus(), 30);
+    });
     function acReset() { acOpen(false); editing = null; setTimeout(setAcCats); $('#aRegErr').hidden = true; $('#aReg').classList.remove('bad'); $('#acForm').reset(); setType(''); $('#acTitle').textContent = 'Repülőgép felvétele'; $('#acCancel').hidden = true; }
     $('#acCancel').addEventListener('click', acReset);
     $('#acList').addEventListener('click', e => {
@@ -1951,6 +1963,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function fuKinds() { const cur = $('#fuKind').value; $('#fuKind').innerHTML = '<optgroup label="4. Készletnövekedés">' + FINC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup><optgroup label="5. Készletcsökkenés">' + FDEC.filter(k => fAllowed(k[0])).map(k => '<option value="' + k[0] + '">' + k[1] + '</option>').join('') + '</optgroup>' + (isOwner() ? '<optgroup label="Mechanikus számláló"><option value="counter">Számlálóállás beállítása (külön, ha szükséges)</option></optgroup>' : ''); $('#fuKind').value = cur && fAllowed(cur) && (cur !== 'counter' || isOwner()) ? cur : 'ertekesites'; }
     function updFu() {
         const k = $('#fuKind').value, f = radio('fu'), q = +$('#fuQty').value || 0, inc = fIsInc(k);
+        const pk = $('#fuPicked');
+        pk.className = 'fupick ' + (f ? 'f-' + f : 'none');
+        pk.innerHTML = f ? 'Kiválasztott üzemanyag: <b>' + esc(fName(f).toUpperCase()) + '</b>' : 'Válassza ki az üzemanyagot!';
+        $('#fuSubmit').className = 'pri' + (f ? ' f-' + f : '');
+        $('#fuSubmit').textContent = (fuEdit ? 'Mentés' : 'Rögzítés') + (f ? ' – ' + fName(f) : '');
         $('#fuInW').hidden = !inc;
         $('#fuQtyLbl').textContent = k === 'counter' ? 'Mechanikus számláló állása' : 'Mennyiség (liter)';
         $('#fuQty').step = k === 'counter' ? '1' : '0.01';
