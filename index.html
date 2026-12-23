@@ -209,8 +209,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div><label for="mType">Típus</label><div class="combo"><input id="mType" style="text-transform:uppercase" autocomplete="off" role="combobox" aria-expanded="false"><button type="button" class="cbtn" tabindex="-1" aria-label="Típusok listája">▾</button><ul class="cmenu" role="listbox" hidden></ul></div></div>
       <div><label for="mMtow">MTOW / kategória</label><select id="mMtow" class="catSel" required></select></div>
       <div><label for="mOrigin">Honnan</label><input id="mOrigin" style="text-transform:uppercase" placeholder="ICAO"></div>
-      <div><label for="mLand">Leszállás (idő)</label><input id="mLand" type="time"><label class="chk" style="margin:6px 0 0;font-size:14px"><input type="checkbox" id="mNoLand"> Nincs leszállás</label></div>
-      <div><label for="mDep">Indulás (idő)</label><input id="mDep" type="time"></div>
+      <div><label for="mLand">Leszállás (idő)</label><input id="mLand" type="time"><label class="chk" style="margin:6px 0 0;font-size:14px"><input type="checkbox" id="mNoLand"> Csak felszállás</label></div>
+      <div><label for="mDep">Indulás (idő)</label><input id="mDep" type="time"><label class="chk" style="margin:6px 0 0;font-size:14px"><input type="checkbox" id="mTgOnly"> nincs Full Stop, csak TG</label></div>
       <div><label for="mDest">Hova</label><input id="mDest" style="text-transform:uppercase" placeholder="ICAO"></div>
       <div><label for="mFs">Full Stop (db)</label><input id="mFs" type="number" min="0" value="1"></div>
       <div><label for="mTg">Touch and Go (db)</label><input id="mTg" type="number" min="0" value="0"></div>
@@ -804,13 +804,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
             toast('Adja meg a lajstromjelet');
             return;
         }
-        if (!land && !dep) {
-            toast('Adja meg a leszállás vagy az indulás idejét');
+        const tgo = !land && !dep && !(+rv('fs') > 0) && +rv('tg') > 0;
+        if (!land && !dep && !tgo) {
+            toast('Adja meg a leszállás vagy az indulás idejét (vagy csak Touch and Go esetén a TG számát, Full Stop nélkül)');
             return;
         }
         const au = rowAuto(), a = acBy(reg), e = au.e, pay = e > 0 ? rv('pay') : '';
         const { id: _ } = old, o = __rest(old, ["id"]);
-        const m = Object.assign(Object.assign({}, o), { date, reg, type: rv('type').trim().toUpperCase(), cat: rv('cat'), origin: rv('origin').toUpperCase().trim(), land, dep, dest: rv('dest').toUpperCase().trim(), fs: Math.max(0, +rv('fs') || 0), tg: Math.max(0, +rv('tg') || 0), pob: rv('pob') === '' ? null : +rv('pob'), feeEur: e, fee: huf(e), pkg: au.pk ? au.pk.id : '', pay, cur: pay ? (pay === 'card' ? 'HUF' : rv('cur')) : '', paid: !e || rv('paid'), entered: rv('entered'), note: rv('note').trim(), local: !!(a && a.local), ts: new Date(date + 'T' + (land || dep)).getTime(), created: Date.now() });
+        const m = Object.assign(Object.assign({}, o), { date, reg, type: rv('type').trim().toUpperCase(), cat: rv('cat'), origin: rv('origin').toUpperCase().trim(), land, dep, dest: rv('dest').toUpperCase().trim(), fs: Math.max(0, +rv('fs') || 0), tg: Math.max(0, +rv('tg') || 0), pob: rv('pob') === '' ? null : +rv('pob'), feeEur: e, fee: huf(e), pkg: au.pk ? au.pk.id : '', pay, cur: pay ? (pay === 'card' ? 'HUF' : rv('cur')) : '', paid: !e || rv('paid'), entered: rv('entered'), note: rv('note').trim(), local: !!(a && a.local), tgOnly: tgo, ts: new Date(date + 'T' + (land || dep || (old.ts ? hm(old.ts) : '12:00'))).getTime(), created: old.created || Date.now() });
         delete m.dir;
         delete m.route;
         rowEdit = null;
@@ -869,7 +870,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         const due = m => m.pkg ? 'csomag' : m.local && (m.land || m.tg) ? 'díjmentes' : !(m.land || m.tg || m.fs) ? '–' : (m.fee || m.feeEur) ? ft(m.fee) + '<br><span class="muted">' + eu(m.feeEur) + '</span>' + (m.paid ? '' : '<br><span class="tag unpaid">fizetetlen</span>') : '–';
         $('#movList').innerHTML = '<div class="scroll"><table class="stack log"><thead><tr><th>#</th><th>Lajstromjel</th><th>Típus</th><th>Honnan</th><th>Leszállás</th><th>Indulás</th><th>Hova</th><th>FS / T&amp;G</th><th>Személy</th><th class="n">Díj</th><th class="n">Készpénz</th><th class="n">Kártya</th><th>Fizetési mód</th><th>Fizetve</th><th>Megjegyzés</th><th>Beütve</th><th></th></tr></thead><tbody>' +
-            list.map((m, i) => { var _a, _b, _c, _d, _e; const L = movLocked(m); return m.id === rowEdit && !L ? editRow(m, i) : '<tr><td class="muted">' + (i + 1) + '.' + (day ? '' : '<br>' + esc(m.date.slice(5).replace('-', '.')) + '.') + '</td><td class="reg">' + esc(m.reg) + '</td><td>' + esc(m.type) + '<br><span class="muted">' + esc(catName(m.cat)) + '</span></td><td>' + esc(m.origin) + '</td><td class="t">' + esc(m.land) + '</td><td class="t">' + (m.dep ? esc(m.dep) : m.land && !L ? '<div class="depin"><input type="time" data-deptime="' + esc(m.id) + '" aria-label="Indulás ideje"><button class="sm" type="button" data-depnow="' + esc(m.id) + '" title="Indulás mentése">OK</button></div>' : '') + '</td><td>' + esc(m.dest) + '</td><td class="t">' + (((_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0)) + ((_b = m.tg) !== null && _b !== void 0 ? _b : 0) ? esc((_c = m.fs) !== null && _c !== void 0 ? _c : (m.land ? 1 : 0)) + ' / ' + esc((_d = m.tg) !== null && _d !== void 0 ? _d : 0) : '') + '</td><td>' + esc((_e = m.pob) !== null && _e !== void 0 ? _e : '') + '</td><td class="n">' + due(m) + '</td><td class="n">' + (m.pay === 'cash' ? amt(m) : '') + '</td><td class="n">' + (m.pay === 'card' ? amt(m) : '') + '</td><td>' + ((m.fee || m.feeEur) ? (L && m.paid ? (m.pay ? esc((m.pay === 'cash' ? 'Készpénz' : 'Kártya') + ' · ' + (m.cur === 'HUF' ? 'Ft' : '€')) : '') : payCell(m)) : '') + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-paid="' + esc(m.id) + '"' + (m.paid || payDraft[m.id] ? ' checked' : '') + (L && m.paid ? ' disabled' : '') + '> ' + (m.paid ? 'igen' : payDraft[m.id] ? '…' : 'nem') + '</label>' : '') + '</td><td>' + esc(m.note) + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-entered="' + esc(m.id) + '"' + (m.entered ? ' checked' : '') + (L ? ' disabled' : '') + '> ' + (m.entered ? 'igen' : 'nem') + '</label>' : '') + '</td><td style="white-space:nowrap">' + (L ? '<span class="muted" title="Korábbi nap – csak a tulajdonos módosíthatja">🔒 lezárva</span>' : '<button class="sm" type="button" data-editmov="' + esc(m.id) + '">Szerk.</button> <button class="sm del" type="button" data-delmov="' + esc(m.id) + '">Törlés</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+            list.map((m, i) => { var _a, _b, _c, _d, _e; const L = movLocked(m); return m.id === rowEdit && !L ? editRow(m, i) : '<tr><td class="muted">' + (i + 1) + '.' + (day ? '' : '<br>' + esc(m.date.slice(5).replace('-', '.')) + '.') + '</td><td class="reg">' + esc(m.reg) + '</td><td>' + esc(m.type) + '<br><span class="muted">' + esc(catName(m.cat)) + '</span></td><td>' + esc(m.origin) + '</td><td class="t">' + (m.tgOnly && !m.land && !m.dep ? '<span class="mini">csak TG</span>' : esc(m.land)) + '</td><td class="t">' + (m.dep ? esc(m.dep) : m.land && !L ? '<div class="depin"><input type="time" data-deptime="' + esc(m.id) + '" aria-label="Indulás ideje"><button class="sm" type="button" data-depnow="' + esc(m.id) + '" title="Indulás mentése">OK</button></div>' : '') + '</td><td>' + esc(m.dest) + '</td><td class="t">' + (((_a = m.fs) !== null && _a !== void 0 ? _a : (m.land ? 1 : 0)) + ((_b = m.tg) !== null && _b !== void 0 ? _b : 0) ? esc((_c = m.fs) !== null && _c !== void 0 ? _c : (m.land ? 1 : 0)) + ' / ' + esc((_d = m.tg) !== null && _d !== void 0 ? _d : 0) : '') + '</td><td>' + esc((_e = m.pob) !== null && _e !== void 0 ? _e : '') + '</td><td class="n">' + due(m) + '</td><td class="n">' + (m.pay === 'cash' ? amt(m) : '') + '</td><td class="n">' + (m.pay === 'card' ? amt(m) : '') + '</td><td>' + ((m.fee || m.feeEur) ? (L && m.paid ? (m.pay ? esc((m.pay === 'cash' ? 'Készpénz' : 'Kártya') + ' · ' + (m.cur === 'HUF' ? 'Ft' : '€')) : '') : payCell(m)) : '') + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-paid="' + esc(m.id) + '"' + (m.paid || payDraft[m.id] ? ' checked' : '') + (L && m.paid ? ' disabled' : '') + '> ' + (m.paid ? 'igen' : payDraft[m.id] ? '…' : 'nem') + '</label>' : '') + '</td><td>' + esc(m.note) + '</td><td>' + ((m.fee || m.feeEur) ? '<label class="chk" style="margin:0"><input type="checkbox" data-entered="' + esc(m.id) + '"' + (m.entered ? ' checked' : '') + (L ? ' disabled' : '') + '> ' + (m.entered ? 'igen' : 'nem') + '</label>' : '') + '</td><td style="white-space:nowrap">' + (L ? '<span class="muted" title="Korábbi nap – csak a tulajdonos módosíthatja">🔒 lezárva</span>' : '<button class="sm" type="button" data-editmov="' + esc(m.id) + '">Szerk.</button> <button class="sm del" type="button" data-delmov="' + esc(m.id) + '">Törlés</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
             '<div class="totals"><div class="tt"><span></span><b>Készpénz összesen</b><b>Kártya összesen</b><span class="muted">€</span><span class="num">' + eu(T.cashE) + '</span><span class="num">' + eu(T.cardE) + '</span><span class="muted">Ft</span><span class="num">' + ft(T.cashH) + '</span><span class="num">' + ft(T.cardH) + '</span></div><p class="muted" style="margin:8px 0 0">' + list.length + ' gép' + (unpaid ? ' · <b style="color:var(--red)">' + unpaid + ' fizetetlen díj</b>' : '') + '</p></div>';
         rowFeeShow();
     }
@@ -992,7 +993,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             $('#feeInfo').textContent += ' · fizetendő: ' + (c === 'EUR' ? eu(r.eur) : ft(r.net)) + ' ' + (radio('pay') === 'cash' ? 'készpénzben' : 'kártyával');
         }
     }
-    function resetMov() { editMov = null; $('#movForm').reset(); $('#mRegFmt').textContent = ''; $('#mDate').min = movMinDate(); $('#mLand').disabled = false; $('#mDate').value = dayKey(Date.now()); $('#mLand').value = hm(Date.now()); $('#saveAcWrap').hidden = true; $('#movTitle').textContent = 'Új mozgás'; $('#movSubmit').textContent = 'Mozgás rögzítése'; $('#movCancel').hidden = true; updFee(); }
+    function resetMov() { editMov = null; $('#movForm').reset(); $('#mRegFmt').textContent = ''; $('#mDate').min = movMinDate(); $('#mLand').disabled = false; $('#mDep').disabled = false; $('#mDate').value = dayKey(Date.now()); $('#mLand').value = hm(Date.now()); $('#saveAcWrap').hidden = true; $('#movTitle').textContent = 'Új mozgás'; $('#movSubmit').textContent = 'Mozgás rögzítése'; $('#movCancel').hidden = true; updFee(); }
     function regInput(el, out) {
         const v = regTyped(el.value);
         if (v !== el.value) {
@@ -1016,8 +1017,30 @@ td.n,th.n{text-align:right;white-space:nowrap}
     });
     ['#mMtow', '#mLand', '#mDate', '#mFs', '#mTg', '#mDep', '#pyN', '#pyC', '#pyK', '#cuE', '#cuH'].forEach(s => $(s).addEventListener('input', updFee));
     $('#movCancel').addEventListener('click', resetMov);
+    $('#mTgOnly').addEventListener('input', () => {
+        const on = $('#mTgOnly').checked;
+        if (on && $('#mNoLand').checked)
+            $('#mNoLand').checked = false;
+        ['#mLand', '#mDep'].forEach(x => { $(x).value = ''; $(x).disabled = on; });
+        if (on) {
+            $('#mFs').value = 0;
+            if (!(+$('#mTg').value > 0))
+                $('#mTg').value = 1;
+            $('#mTg').focus();
+        }
+        else {
+            $('#mLand').value = hm(Date.now());
+            $('#mFs').value = 1;
+            $('#mTg').value = 0;
+        }
+        updFee();
+    });
     $('#mNoLand').addEventListener('input', () => {
         const no = $('#mNoLand').checked, l = $('#mLand');
+        if (no && $('#mTgOnly').checked) {
+            $('#mTgOnly').checked = false;
+            $('#mDep').disabled = false;
+        }
         if (no) {
             l.value = '';
             l.disabled = true;
@@ -1048,8 +1071,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
         const reg = normReg($('#mReg').value);
         if (!reg)
             return;
-        const land = $('#mLand').value, dep = $('#mDep').value;
-        if (!land && !dep) {
+        const tgOnly = $('#mTgOnly').checked, land = tgOnly ? '' : $('#mLand').value, dep = tgOnly ? '' : $('#mDep').value;
+        if (tgOnly && !(+$('#mTg').value > 0)) {
+            toast('Adja meg a Touch and Go-k számát');
+            $('#mTg').focus();
+            return;
+        }
+        if (!tgOnly && !land && !dep) {
             toast('Adja meg a leszállás vagy az indulás idejét');
             return;
         }
@@ -1060,7 +1088,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         const old = editMov && S.movements.find(x => x.id === editMov) || {};
         const m = { date, reg, type: $('#mType').value.trim().toUpperCase(), cat, origin: $('#mOrigin').value.toUpperCase().trim(), land, dep, dest: $('#mDest').value.toUpperCase().trim(), fs: Math.max(0, +$('#mFs').value || 0), tg: Math.max(0, +$('#mTg').value || 0), pob: $('#mPob').value ? +$('#mPob').value : null,
-            fee: r.net || 0, feeEur: r.eur || 0, pkg: r.pk ? r.pk.id : '', pay: due ? pay : '', cur: due && pay ? (pay === 'card' ? 'HUF' : radio('cur')) : '', paid: !due || $('#mPaid').checked, entered: !!old.entered, note: $('#mNote').value.trim(), local: !!(a && a.local), ts: new Date(date + 'T' + (land || dep)).getTime(), created: Date.now() };
+            fee: r.net || 0, feeEur: r.eur || 0, pkg: r.pk ? r.pk.id : '', pay: due ? pay : '', cur: due && pay ? (pay === 'card' ? 'HUF' : radio('cur')) : '', paid: !due || $('#mPaid').checked, entered: !!old.entered, note: $('#mNote').value.trim(), local: !!(a && a.local), tgOnly, ts: new Date(date + 'T' + (land || dep || (old.ts ? hm(old.ts) : hm(Date.now())))).getTime(), created: old.created || Date.now() };
         if (!a && $('#mSaveAc').checked)
             await save('aircraft', reg, { type: m.type, cat, hangar: '', owner: '', note: '', local: false });
         await save('movements', editMov || 'm' + Date.now() + Math.random().toString(36).slice(2, 6), m);
