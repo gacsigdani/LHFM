@@ -172,7 +172,7 @@ body.viewer .paypick,body.viewer .paylink{pointer-events:none}
 .fulog{list-style:none;margin:0;padding:0}.fulog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}.fulog li:first-child{border-top:0}.fulog .q{font-weight:700;text-align:right;white-space:nowrap;font-size:17px}.fulog .m{color:var(--mute);font-size:13px}.fulog .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #fuMonthSum .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}#fuMonthSum .tile b{font-size:22px}
 table.fum.mob{display:table;width:100%;font-size:14px}table.fum td,table.fum th{padding:6px 4px}table.fum tr.idle td{color:var(--mute)}}
-.invbtn{font:700 13px/1 inherit;letter-spacing:.06em;padding:7px 12px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}.invbtn:hover{background:var(--y);color:var(--k)}.invtag{display:inline-block;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.07)}.bkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.bkbox{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.bkbox .bkbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.bkbox .bkbtns button{flex:1 1 auto;min-height:40px}.tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.invbtn{font:700 13px/1 inherit;letter-spacing:.06em;padding:7px 12px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}.invbtn:hover{background:var(--y);color:var(--k)}.invtag{display:inline-block;font-weight:700;font-size:13px;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.07)}.bkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.bkbox{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.bkbox .bkbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.bkbox .bkbtns button{flex:1 1 auto;min-height:40px}.nextbox{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:2px solid var(--y);background:rgba(255,204,0,.12)}.nextbox table{margin-top:8px;font-size:14px}.nextbox td,.nextbox th{padding:4px 6px}.nextbox .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.effbox{margin-top:22px;padding:14px;border-radius:14px;border:1px solid var(--line)}.effbox .seg{margin-top:6px}.tile.due{border-top-color:var(--red)}.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}}.tcol h3{display:flex;align-items:center;gap:8px}.dot{width:12px;height:12px;border-radius:50%;display:inline-block}.dot.ok{background:var(--ok)}.dot.due{background:var(--red)}.tlist{list-style:none;margin:0;padding:0}.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tlist .n{text-align:right;white-space:nowrap}.tlist .acts{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
 #login{position:fixed;inset:0;z-index:100;background:var(--k);display:grid;place-items:center;padding:20px}#login .lbox{width:min(420px,100%);background:var(--card);color:var(--ink);border-radius:8px;padding:24px;border-top:8px solid var(--y)}#login .signrow{margin-bottom:12px}
 .tag.unpaid{background:var(--red);color:#fff;margin-top:4px}
 .totals{margin:16px 0 0 auto;max-width:460px;border:3px solid var(--red);border-radius:4px;padding:12px 16px;background:var(--card)}.tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 14px;align-items:baseline}.tt b{font-family:'Barlow Condensed';font-size:17px;text-align:right}.tt .num{font-family:'Barlow Condensed';font-weight:700;font-size:22px;text-align:right;white-space:nowrap}.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;margin:0}.seg label{margin:0;text-align:center;padding:10px;cursor:pointer;font-family:"Barlow Condensed";font-size:19px}
@@ -362,9 +362,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
       <div id="feeLocked" style="margin-top:26px">
         <h2>Díjak</h2>
         <p class="muted" style="margin:0 0 12px">Árfolyam: <span id="rateTxt"></span>. Az érvényes díjak és csomagárak a díjtáblában láthatók.</p>
+        <div id="nextInfo" class="nextbox" hidden></div>
         <button type="button" id="feeEditBtn">Díjak módosítása</button>
       </div>
       <div id="feeEdit" hidden>
+      <div class="effbox"><span class="lbl">Mikortól legyenek érvényesek az új díjak?</span>
+        <div class="seg" role="radiogroup" aria-label="Érvényesség"><input type="radio" name="eff" id="effNow" value="now" checked><label for="effNow">Azonnal</label><input type="radio" name="eff" id="effDate" value="date"><label for="effDate">Megadott naptól</label></div>
+        <div id="effDateW" hidden style="margin-top:10px"><label for="cFrom">Érvényes ettől a naptól</label><input id="cFrom" type="date"><p class="note" style="margin:4px 0 0">Addig a mostani díjak maradnak érvényben. Az ettől a naptól (vagy később) rögzített mozgásoknál, csomagoknál és tárolásoknál a rendszer automatikusan az új díjakkal számol.</p></div>
+      </div>
       <h2 style="margin-top:26px">Euró árfolyam</h2>
       <label for="cRate">1 € = ? Ft</label><input id="cRate" type="number" min="1" step="0.01" required>
       <p class="note" style="margin-top:4px">Az árakat euróban kell megadni, a forintos árat a rendszer számolja ki ezzel az árfolyammal (egész forintra kerekítve).</p>
@@ -539,6 +544,21 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const r2 = n => Math.round(n * 100) / 100;
     const eu0 = n => Math.round(+n || 0).toLocaleString('hu-HU') + ' €';
     const huf = e => Math.round((+e || 0) * (+S.cfg.rate || 0));
+    const PRICE_KEYS = ['rate', 'fees', 'feesEur', 'pDay', 'pDayEur', 'pMonth', 'pMonthEur', 'stDay', 'stDayEur', 'stMonth', 'stMonthEur'];
+    function cfgAt(date) {
+        const b = S.cfgBase || S.cfg, n = b.next;
+        if (!n || !n.from || !date || date < n.from)
+            return b;
+        const o = Object.assign({}, b);
+        PRICE_KEYS.forEach(k => {
+            if (n[k] != null)
+                o[k] = n[k];
+        });
+        return o;
+    }
+    const hufAt = (e, date) => Math.round((+e || 0) * (+cfgAt(date).rate || 0));
+    let cfgDay = '';
+    function cfgRefresh() { cfgDay = dayKey(Date.now()); S.cfg = cfgAt(cfgDay); }
     const both = (h, e) => ft(h) + ' / ' + eu(e);
     document.querySelectorAll('.catSel').forEach(s => s.innerHTML = (s.id === 'kMtow' ? '' : '<option value="">Válasszon…</option>') + CATS.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join(''));
     const S = { aircraft: [], hangars: [], movements: [], packages: [], storage: [], fuel: [], fuelInit: null, cfg: Object.assign({}, DEF) };
@@ -583,8 +603,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (!r)
             return;
         if (r.collection === 'config') {
-            if (r.id === 'settings')
-                S.cfg = Object.assign(Object.assign({}, DEF), (r.data || {}));
+            if (r.id === 'settings') {
+                S.cfgBase = Object.assign(Object.assign({}, DEF), (r.data || {}));
+                cfgRefresh();
+            }
             if (r.id === 'fuel')
                 S.fuelInit = r.data || null;
             return;
@@ -630,7 +652,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
             toast('A díjakat csak adminisztrátor módosíthatja');
             return;
         }
-        S.cfg = Object.assign(Object.assign({}, DEF), c);
+        S.cfgBase = Object.assign(Object.assign({}, DEF), c);
+        cfgRefresh();
         render();
         const { error } = await sb.from('records').upsert({ collection: 'config', id: 'settings', data: c });
         if (error)
@@ -638,15 +661,15 @@ td.n,th.n{text-align:right;white-space:nowrap}
     }
     function fail(e) { console.error(e); toast(e && (e.code === '42501' || /row-level security|permission/i.test(e.message || '')) ? 'Nincs jogosultsága ehhez a művelethez' : 'Mentés nem sikerült – ellenőrizze az internetkapcsolatot'); loadAll(); }
     /* fees */
-    function fee(cat, local, n) {
-        const c = S.cfg;
+    function fee(cat, local, n, date) {
+        const c = date ? cfgAt(date) : S.cfg;
         n = Math.max(1, +n || 1);
         cat = normCat(cat);
         if (!catName(cat))
             return { net: 0, eur: 0, txt: '' };
         if (local)
             return { net: 0, eur: 0, txt: catName(cat) + ' · helyi gép – díjmentes', free: true };
-        const be = +((c.feesEur || {})[cat]) || 0, base = huf(be);
+        const be = +((c.feesEur || {})[cat]) || 0, base = Math.round(be * (+c.rate || 0));
         let txt = catName(cat) + ' → ' + both(base, be);
         if (n > 1)
             txt += ' × ' + n + ' leszállás';
@@ -790,7 +813,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     function rowAuto() {
         const reg = normReg(rv('reg')), a = acBy(reg), date = rv('date'), fs = Math.max(0, +rv('fs') || 0), tg = Math.max(0, +rv('tg') || 0), w = fs + tg / 2;
         const pk = !(a && a.local) && w && pkFor(reg, new Date(date + 'T' + (rv('land') || rv('dep') || '12:00')).getTime());
-        const r = fee(rv('cat'), a && a.local, 1), e = !w || pk || r.free ? 0 : r2(r.eur * w);
+        const r = fee(rv('cat'), a && a.local, 1, date || dayKey(Date.now())), e = !w || pk || r.free ? 0 : r2(r.eur * w);
         return { e, pk, note: pk ? PK[pk.kind] : a && a.local && w ? 'helyi gép' : !w ? 'nincs leszállás' : '' };
     }
     function rowFeeShow() {
@@ -799,7 +822,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
             return;
         const au = rowAuto();
         tr.querySelector('[data-feeeur]').textContent = eu(au.e);
-        tr.querySelector('[data-feeft]').textContent = ft(huf(au.e));
+        tr.querySelector('[data-feeft]').textContent = ft(hufAt(au.e, rv('date') || dayKey(Date.now())));
         tr.querySelector('[data-feenote]').textContent = au.note;
     }
     async function saveRow() {
@@ -826,7 +849,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
         const au = rowAuto(), a = acBy(reg), e = au.e, pay = e > 0 ? rv('pay') : '';
         const { id: _ } = old, o = __rest(old, ["id"]);
-        const m = Object.assign(Object.assign({}, o), { date, reg, type: rv('type').trim().toUpperCase(), cat: rv('cat'), origin: rv('origin').toUpperCase().trim(), land, dep, dest: rv('dest').toUpperCase().trim(), fs: Math.max(0, +rv('fs') || 0), tg: Math.max(0, +rv('tg') || 0), pob: rv('pob') === '' ? null : +rv('pob'), feeEur: e, fee: huf(e), pkg: au.pk ? au.pk.id : '', pay, cur: pay ? (pay === 'card' ? 'HUF' : pay === 'invoice' ? '' : rv('cur')) : '', paid: !e || rv('paid'), entered: rv('entered'), note: rv('note').trim(), local: !!(a && a.local), tgOnly: tgo, ts: new Date(date + 'T' + (land || dep || (old.ts ? hm(old.ts) : '12:00'))).getTime(), created: old.created || Date.now() });
+        const m = Object.assign(Object.assign({}, o), { date, reg, type: rv('type').trim().toUpperCase(), cat: rv('cat'), origin: rv('origin').toUpperCase().trim(), land, dep, dest: rv('dest').toUpperCase().trim(), fs: Math.max(0, +rv('fs') || 0), tg: Math.max(0, +rv('tg') || 0), pob: rv('pob') === '' ? null : +rv('pob'), feeEur: e, fee: hufAt(e, date), pkg: au.pk ? au.pk.id : '', pay, cur: pay ? (pay === 'card' ? 'HUF' : pay === 'invoice' ? '' : rv('cur')) : '', paid: !e || rv('paid'), entered: rv('entered'), note: rv('note').trim(), local: !!(a && a.local), tgOnly: tgo, ts: new Date(date + 'T' + (land || dep || (old.ts ? hm(old.ts) : '12:00'))).getTime(), created: old.created || Date.now() });
         delete m.dir;
         delete m.route;
         rowEdit = null;
@@ -935,7 +958,19 @@ td.n,th.n{text-align:right;white-space:nowrap}
         $('#cName').value = c.name || '';
         $('#cIcao').value = c.icao || '';
         $('#rateTxt').textContent = '1 € = ' + (+c.rate || 0).toLocaleString('hu-HU') + ' Ft';
-        if ($('#feeEdit').hidden) {
+        if ($('#feeEdit').hidden)
+            drawEditors(c);
+        drawNext();
+        drawTierView();
+        drawPkView();
+        drawStView();
+        $('#sampleNote').hidden = !!c.custom;
+        calc();
+    }
+    function drawEditors(c) {
+        const o = S.cfg;
+        S.cfg = c;
+        try {
             $('#cRate').value = c.rate || '';
             drawTiers();
             edRows('#edDay', 'pDay');
@@ -943,11 +978,31 @@ td.n,th.n{text-align:right;white-space:nowrap}
             edRows('#edStDay', 'stDay', STD);
             edRows('#edStMonth', 'stMonth', STC);
         }
-        drawTierView();
-        drawPkView();
-        drawStView();
-        $('#sampleNote').hidden = !!c.custom;
-        calc();
+        finally {
+            S.cfg = o;
+        }
+    }
+    function pendingNext() { const b = S.cfgBase, n = b && b.next; return n && n.from && n.from > dayKey(Date.now()) ? n : null; }
+    function drawNext() {
+        const n = pendingNext(), box = $('#nextInfo');
+        box.hidden = !n;
+        if (!n) {
+            box.innerHTML = '';
+            return;
+        }
+        const cur = S.cfg, nw = cfgAt(n.from), rows = [];
+        const add = (lbl, a, b, suf) => {
+            if ((+a || 0) !== (+b || 0))
+                rows.push('<tr><td>' + esc(lbl) + '</td><td class="n">' + a + suf + '</td><td class="n"><b>' + b + suf + '</b></td></tr>');
+        };
+        add('Euró árfolyam (Ft)', +cur.rate || 0, +nw.rate || 0, '');
+        const grp = (key, L, pre) => L.forEach(c => { const g = x => +((x[key] || {})[c[0]] != null ? x[key][c[0]] : (DEF[key] || {})[c[0]]) || 0; add(pre + c[1], g(cur), g(nw), ' €'); });
+        grp('feesEur', CATS, 'Leszállás – ');
+        grp('pDayEur', PKC.day, 'Napi csomag – ');
+        grp('pMonthEur', PKC.month, 'Havi csomag – ');
+        grp('stDayEur', STD, 'Napi tárolás – ');
+        grp('stMonthEur', STC, 'Havi tárolás – ');
+        box.innerHTML = '<b>Ütemezett árváltozás – érvényes: ' + esc(dt(n.from)) + ' naptól</b><div class="muted">Addig a mostani díjak érvényesek, utána a rendszer automatikusan az újakkal számol.</div>' + (rows.length ? '<div class="scroll"><table><thead><tr><th>Tétel</th><th class="n">Most</th><th class="n">Új (' + esc(dt(n.from)) + ')</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="muted">Az ütemezett díjak megegyeznek a mostaniakkal.</div>') + (isAdmin ? '<div class="acts"><button type="button" class="sm" id="nextEdit">Ütemezett díjak módosítása</button><button type="button" class="sm del" id="nextDel">Ütemezés törlése</button></div>' : '');
     }
     function drawTiers() { const f = S.cfg.fees || {}, fe = S.cfg.feesEur || {}; $('#tierEd').innerHTML = CATS.map(c => { var _a; return '<div class="row" style="align-items:center;margin-top:6px"><label for="tf-' + c[0] + '" style="margin:0">' + c[1] + '</label><div class="row"><input id="tf-' + c[0] + '" type="number" min="0" value="' + huf(fe[c[0]]) + '" readonly tabindex="-1" class="ro" data-tfee="' + c[0] + '" aria-label="' + c[1] + ' díj (Ft)"><input type="number" min="0" step="0.01" value="' + esc((_a = fe[c[0]]) !== null && _a !== void 0 ? _a : 0) + '" data-tfeee="' + c[0] + '" aria-label="' + c[1] + ' díj (euró)"></div></div>'; }).join(''); }
     function edRows(sel, k, L) {
@@ -977,7 +1032,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         if (!w)
             return { net: 0, eur: 0, free: true, none: true, txt: 'Nincs leszállás – nincs leszállási díj' };
         const pk = !(a && a.local) && pkFor(reg, new Date(date + 'T' + (land || $('#mDep').value || '12:00')).getTime());
-        let r = fee($('#mMtow').value, a && a.local, 1);
+        let r = fee($('#mMtow').value, a && a.local, 1, date);
         if (pk && r.txt)
             return { net: 0, eur: 0, free: true, pk, txt: PK[pk.kind] + ' (' + periodTxt(pk) + ') – a leszállások benne vannak' };
         if (r.free || !r.txt)
@@ -1716,7 +1771,43 @@ td.n,th.n{text-align:right;white-space:nowrap}
         }
     });
     /* settings */
-    $('#cfgForm').addEventListener('submit', e => { e.preventDefault(); document.activeElement.blur(); saveCfg(Object.assign(Object.assign({ name: $('#cName').value.trim() || 'Repülőtér', icao: normReg($('#cIcao').value).slice(0, 4) || 'LHXX', fees: readTiers(), feesEur: readTiersE() }, readPk()), { rate: +$('#cRate').value || DEF.rate, custom: true })); feeMode(false); toast('Beállítások mentve'); });
+    $('#cfgForm').addEventListener('submit', e => {
+        e.preventDefault();
+        document.activeElement.blur();
+        const head = { name: $('#cName').value.trim() || 'Repülőtér', icao: normReg($('#cIcao').value).slice(0, 4) || 'LHXX', custom: true };
+        const base = Object.assign({}, S.cfgBase || S.cfg), today = dayKey(Date.now());
+        if (base.next && (!base.next.from || base.next.from <= today))
+            delete base.next;
+        if ($('#feeEdit').hidden) {
+            saveCfg(Object.assign(base, head));
+            toast('Beállítások mentve');
+            return;
+        }
+        const prices = Object.assign(Object.assign({ fees: readTiers(), feesEur: readTiersE() }, readPk()), { rate: +$('#cRate').value || DEF.rate });
+        if ($('#effDate').checked) {
+            const from = $('#cFrom').value;
+            if (!from || from <= today) {
+                toast('Adjon meg egy jövőbeli dátumot (legkorábban holnap)');
+                $('#cFrom').focus();
+                return;
+            }
+            saveCfg(Object.assign(Object.assign(base, head), { next: Object.assign({ from }, prices) }));
+            feeMode(false);
+            toast('Új díjak ütemezve, érvényes: ' + dt(from) + ' naptól');
+            return;
+        }
+        if (base.next && !confirm('Van egy ütemezett árváltozás (érvényes: ' + dt(base.next.from) + ' naptól). A most mentett díjak azonnal érvényesek, az ütemezett változás pedig megmarad, és attól a naptól felülírja őket. Folytatja?'))
+            return;
+        saveCfg(Object.assign(Object.assign(base, head), prices));
+        feeMode(false);
+        toast('Beállítások mentve');
+    });
+    setInterval(() => {
+        if (cfgDay && dayKey(Date.now()) !== cfgDay) {
+            cfgRefresh();
+            render();
+        }
+    }, 60000);
     ['#kMtow', '#kFs', '#kTg', '#kLocal'].forEach(s => $(s).addEventListener('input', calc));
     $('#kType').addEventListener('input', () => {
         const t = $('#kType').value.trim().toUpperCase(), n = $('#kTypeNote');
@@ -1764,7 +1855,33 @@ td.n,th.n{text-align:right;white-space:nowrap}
             renderCfg();
         }
     }
-    $('#feeEditBtn').addEventListener('click', () => feeMode(true));
+    function nextJan1() { const d = new Date(); return (d.getFullYear() + 1) + '-01-01'; }
+    function effSync() {
+        const on = $('#effDate').checked;
+        $('#effDateW').hidden = !on;
+        const n = pendingNext();
+        if (on && !$('#cFrom').value)
+            $('#cFrom').value = n ? n.from : nextJan1();
+        $('#cFrom').min = addDays(dayKey(Date.now()), 1);
+        drawEditors(on && n ? cfgAt(n.from) : S.cfg);
+    }
+    $('#effNow').addEventListener('change', effSync);
+    $('#effDate').addEventListener('change', effSync);
+    $('#feeEditBtn').addEventListener('click', () => { $('#effNow').checked = true; $('#cFrom').value = ''; feeMode(true); effSync(); });
+    $('#nextInfo').addEventListener('click', async (e) => {
+        if (e.target.id === 'nextEdit') {
+            $('#effDate').checked = true;
+            $('#cFrom').value = pendingNext().from;
+            feeMode(true);
+            effSync();
+        }
+        if (e.target.id === 'nextDel' && confirm('Törli az ütemezett árváltozást? A mostani díjak maradnak érvényben.')) {
+            const b = Object.assign({}, S.cfgBase);
+            delete b.next;
+            await saveCfg(b);
+            toast('Ütemezett árváltozás törölve');
+        }
+    });
     $('#feeCancel').addEventListener('click', () => feeMode(false));
     /* packages */
     const pkKind = () => $('#pkM').checked ? 'month' : 'day';
@@ -2553,6 +2670,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
         for (const c of COLS)
             S[c] = [];
         S.cfg = Object.assign({}, DEF);
+        S.cfgBase = null;
         S.fuelInit = null;
         rows.forEach(applyRec);
         render();
