@@ -536,7 +536,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
     const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
     const localInput = d => dayKey(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-    const CATS = [['ul', 'UL / MoVit / Gyrocopter'], ['k600', '0–800 kg'], ['k1200', '800–1800 kg'], ['k2000p', '1800 kg-nál nehezebb']];
+    const CATS = [['ul', 'UL / MoVit / Gyrocopter'], ['k600', '0–800 kg'], ['k1200', '800–1600 kg'], ['k2000p', '1600 kg-nál nehezebb']];
     const normCat = id => ({ movit: 'ul', sarkany: 'ul', k2000: 'k1200', s800: 'k600', s1200: 'k1200', s1600: 'k1200', s1600p: 'k2000p' })[id] || id || '';
     const catName = id => (STC.find(c => c[0] === id) || CATS.find(c => c[0] === normCat(id)) || [, ''])[1];
     const DEF = { name: 'Repülőtér', icao: 'LHXX', rate: 400, fees: { ul: 1500, k600: 2000, k1200: 3500, k2000p: 10000 }, feesEur: { ul: 4, k600: 5, k1200: 9, k2000p: 25 }, pDay: { ul: 5000, k600: 7000, k1200: 12000, k2000p: 30000 }, pDayEur: { ul: 12, k600: 17, d1200: 25, d1200p: 60 }, pMonth: { ul: 30000, k600: 45000, k1200: 80000, k2000p: 200000 }, pMonthEur: { ul: 75, k600: 110, m800p: 250 }, stDayEur: { all: 13 }, stMonthEur: { ul: 140, s800: 170, s1200: 215, s1600: 250, s1600p: 290 } };
